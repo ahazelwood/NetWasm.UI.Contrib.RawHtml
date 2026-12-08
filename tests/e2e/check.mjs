@@ -4,8 +4,8 @@ export function check(name, ok, detail = "") {
   if (!ok) failed++;
   console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok || !detail ? "" : "  " + detail}`);
 }
-// Exits explicitly: a browser process that doesn't shut down cleanly (seen with Playwright on CI) would otherwise keep
-// Node running after every check has passed, until the job's timeout cancels it. Exits once stdout is flushed.
+// Exits explicitly, once stdout is flushed: a browser process that doesn't shut down cleanly would otherwise keep Node
+// running after every check has passed.
 export function finish() {
   console.log(failed ? `${failed} check(s) failed` : "all checks passed");
   const code = failed ? 1 : 0;

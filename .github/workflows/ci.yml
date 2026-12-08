@@ -15,7 +15,8 @@ jobs:
     # project reference), checks what ends up in the app, its size, and runs the E2E tests in Chromium, Firefox
     # and WebKit.
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Usually about 3 minutes; the Playwright install can take far longer when the Ubuntu mirror is slow.
+    timeout-minutes: 45
     env:
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
@@ -77,9 +78,12 @@ jobs:
           node tools/size-report.mjs "$RUNNER_TEMP/publish" --name RawHtmlSample --budget size-budget.json \
             --markdown "$GITHUB_STEP_SUMMARY"
 
-      # Each E2E step has its own timeout, so a hung browser fails that step in minutes rather than using up the job's.
+      # --with-deps installs the browsers' system libraries with apt. It usually takes about a minute, but the Ubuntu
+      # mirror is sometimes very slow (26 minutes on 8 Dec 2026), so it has its own timeout: a slow mirror fails here,
+      # where the cause is clear, rather than cancelling an E2E step. Each E2E step has its own timeout too.
       - name: Install Playwright and browsers
         working-directory: tests/e2e
+        timeout-minutes: 30
         run: |
           npm ci
           npx playwright install --with-deps chromium firefox webkit
