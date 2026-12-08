@@ -10,7 +10,7 @@ way by living outside the core.
 ```csharp
 using NetWasm.UI.Contrib.RawHtml;
 
-Article(Class("post"), Html.Raw(post.Body))           // element content, sanitized
+El("article", Class("post"), Html.Raw(post.Body))     // element content, sanitized
 Div(Class("preview"), Html.Raw(() => preview.Value))  // reactive: replaced when it changes
 Div(Html.Raw(comment.Body, RawHtmlPolicy.Text))       // a tighter allowlist
 Footer(Html.RawUnsafe(trustedHtml))                   // not sanitized; a CSP can forbid it
@@ -18,6 +18,9 @@ Html.RawFragment(markdownHtml)                        // a whole tree in place, 
 ```
 
 In a `.nwui` template: `<article @attributes="Html.Raw(Body)"></article>` and `@render(Html.RawFragment(Tree))`.
+
+**Documentation: [docs/raw-html.md](docs/raw-html.md)** (usage, policies, what is removed, Content Security
+Policy, prerendering, testing, troubleshooting).
 
 ## How it works
 
@@ -54,7 +57,9 @@ prerendered pages. To ban unsafe HTML everywhere, leave `nwui-raw` out of `trust
   build targets).
 - `samples/RawHtmlSample`: every form on a few routes, used by the tests.
 - `tests/NetWasm.UI.Contrib.RawHtml.Tests`: unit tests of the binding with NwUi.Testing (`dotnet test`): when HTML
-  is written, re-written and cleared, which policy is used, and what goes to the prerender hook.
+  is written, re-written and cleared, which policy is used, and what goes to the prerender hook. `DocsSnippets.cs`
+  holds the documentation's examples, so they keep compiling.
+- `docs`: the documentation.
 - `tests/e2e`: Playwright scripts (Chromium, Firefox, WebKit): an XSS corpus through both sanitizers, the app
   under a strict CSP, fragments cleaned up on route changes, and prerendered pages.
 
