@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
+import { check, finish, expectedError } from "./check.mjs";
 const require = createRequire(import.meta.url);
 const pw = require(process.argv[2]);
 const dir = process.argv[3];
@@ -15,7 +16,8 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
   const browser = await pw[engine].launch();
   for (const run of runs) {
     const page = await browser.newPage();
-    const logs = [], requests = [];
+    const logs = [], requests = []; let dialogs = 0;
+    page.on("dialog", d => { dialogs++; d.dismiss(); });
     page.on("console", m => { if (m.type() === "error" || /trusted|policy|violat/i.test(m.text())) logs.push(m.text().slice(0, 150)); });
     page.on("pageerror", e => logs.push("pageerror: " + String(e.message).slice(0, 150)));
     if (run.force) await page.addInitScript(() => { delete Element.prototype.setHTML; });
@@ -34,8 +36,17 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       const alerted = await page.evaluate(() => window.__alerted ?? false);
       console.log(`${engine.padEnd(8)} | ${run.name}\n   raw divs: ${JSON.stringify(divs)}`);
       if (logs.length) console.log("   console:", [...new Set(logs)].join(" || "));
+      const tag = `${engine} | ${run.name}`;
+      const unsafeAllowed = run.csp.includes("nwui-raw");
+      check(`${tag}: sanitized static`, divs[0] === '<p><b>Raw</b> <a href="/other">html</a><img src="x"></p>', divs[0]);
+      check(`${tag}: reactive`, divs[1] === "<b>/</b>", divs[1]);
+      check(`${tag}: unsafe ${unsafeAllowed ? "rendered" : "blocked by the CSP"}`, divs[2] === (unsafeAllowed ? "<i>trusted</i>" : ""), divs[2]);
+      check(`${tag}: element with own children refused`, divs[3] === "own child", divs[3]);
+      check(`${tag}: nothing ran`, dialogs === 0 && !alerted);
+      check(`${tag}: no unexpected errors`, logs.filter(t => !expectedError(t) && !/trusted|policy|violat/i.test(t) || /pageerror/.test(t)).length === 0, logs.join(" || "));
     }
     await page.close();
   }
   await browser.close();
 }
+finish();

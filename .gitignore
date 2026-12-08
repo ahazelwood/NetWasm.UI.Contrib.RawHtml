@@ -6,3 +6,5 @@ node_modules/
 .vs/
 .idea/
 TestResults/
+artifacts/
+node_modules/

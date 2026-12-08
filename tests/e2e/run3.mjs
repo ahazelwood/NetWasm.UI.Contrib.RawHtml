@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { check, finish } from "./check.mjs";
 const require = createRequire(import.meta.url);
 const pw = require(process.argv[2]);
 const here = new URL(".", import.meta.url);
@@ -23,8 +24,14 @@ for (const name of ["chromium", "firefox", "webkit"]) for (const force of [false
   const diffs = res.cases.filter(c => c.same === false);
   console.log(`\n=== ${name} ${browser.version()}${force ? " (setHTML removed: fallback live)" : ""} | native: ${res.native} | cases: ${res.cases.length} | same as native: ${res.cases.filter(c => c.same === true).length} | alerts fired: ${res.fired + dialogs}`);
   for (const d of diffs) console.log("  DIFF", JSON.stringify({ v: d.v, native: d.native, own: d.own }));
+  const tag = `${name}${force ? " fallback" : ""}`;
+  check(`${tag}: 44 cases ran`, res.cases.length === 44, String(res.cases.length));
+  check(`${tag}: nothing ran`, res.fired + dialogs === 0, `${res.fired + dialogs} alerts`);
+  check(`${tag}: no errors`, errs.filter(e => !/404|Failed to load resource/.test(e)).length === 0, errs.join(" || "));
+  if (res.native) check(`${tag}: fallback matches native except the known safe differences`, diffs.length <= 2, `${diffs.length} differ`);
   if (errs.length) console.log("  errors:", [...new Set(errs)].join(" || "));
   await browser.close();
 }
 const base = results.chromium;
-for (const [k, v] of Object.entries(results)) { const n = v.filter((x, i) => x !== base[i]); console.log(`fallback output ${k} vs chromium: ${n.length ? n.length + " differ" : "identical"}`); if (n.length) v.forEach((x, i) => { if (x !== base[i]) console.log("   ", JSON.stringify({ i, chromium: base[i], [k]: x })); }); }
+for (const [k, v] of Object.entries(results)) { const n = v.filter((x, i) => x !== base[i]); check(`fallback output ${k} identical to chromium`, n.length === 0, `${n.length} differ`); console.log(`fallback output ${k} vs chromium: ${n.length ? n.length + " differ" : "identical"}`); if (n.length) v.forEach((x, i) => { if (x !== base[i]) console.log("   ", JSON.stringify({ i, chromium: base[i], [k]: x })); }); }
+finish();
