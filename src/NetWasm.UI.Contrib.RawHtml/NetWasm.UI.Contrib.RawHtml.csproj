@@ -1,7 +1,9 @@
 <Project Sdk="NetWasm.Sdk">
   <PropertyGroup>
-    <!-- net10.0: for unit tests with NwUi.Testing (no browser; raw HTML stays empty there). -->
-    <TargetFrameworks>net10.0-netwasm;net10.0</TargetFrameworks>
+    <!-- net10.0-netwasm: apps (writes through rawhtml.mjs). netstandard2.1, as NwUi has: component libraries that
+         target only netstandard2.1, and NwUi.Testing (no browser there: raw HTML stays empty). Both builds have the
+         same public API; package validation checks that. -->
+    <TargetFrameworks>net10.0-netwasm;netstandard2.1</TargetFrameworks>
     <OutputType>Library</OutputType>
     <RootNamespace>NetWasm.UI.Contrib.RawHtml</RootNamespace>
     <PackageId>NetWasm.UI.Contrib.RawHtml</PackageId>
@@ -9,7 +11,21 @@
     <Description>Raw HTML for NetWasm.UI, sanitized by default: Html.Raw(html) as the content of any element and Html.RawFragment(html) as a whole tree in place. Uses the browser's setHTML() where it exists and a small allowlist sanitizer elsewhere. A community package, not part of NetWasm.UI.</Description>
     <PackageTags>netwasm;netwasm-ui;webassembly;html;sanitizer</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Missing XML docs are tracked by the public API baseline, not by warnings. RS0026/RS0027 (overloads with
+         optional parameters) are relaxed until 1.0, as in NetWasm.UI. -->
+    <NoWarn>$(NoWarn);CS1591;RS0026;RS0027</NoWarn>
+    <!-- An unrecorded public API change fails the build (PublicAPI.Unshipped.txt). -->
+    <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
+    <!-- Checks at pack time that both builds have the same API. After 0.1.0 is on NuGet, also compares with the last
+         release (PackageValidationBaselineVersion) and fails the pack on a breaking change; for an intended break in
+         a 0.x minor, pack with -p:GenerateCompatibilitySuppressionFile=true and commit CompatibilitySuppressions.xml. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
   </ItemGroup>

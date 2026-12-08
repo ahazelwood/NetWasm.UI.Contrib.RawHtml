@@ -31,8 +31,9 @@ In a `.nwui` template: `<article @attributes="Html.Raw(Body)"></article>` and `@
   the `nwui-raw` policy, so a Content Security Policy can forbid them without code changes.
 - **Content Security Policy.** Recommended: `trusted-types nwui nwui-sanitize` (plus `nwui-raw` only if you use
   the unsafe forms). `nwui-sanitize` is only needed in browsers without `setHTML()`.
-- **Unit tests.** The package also targets `net10.0`, so components using it run under NwUi.Testing's
-  `TestRenderer`; there the raw HTML stays empty (no browser to sanitize it).
+- **Component libraries and tests.** Like NwUi, the package also targets `netstandard2.1`: component libraries
+  that target only `netstandard2.1` can use it, and components using it run under NwUi.Testing's `TestRenderer`
+  (there the raw HTML stays empty: no browser to sanitize it).
 - **Size.** Nothing for an app that references the package without using it. An app using every form
   downloads about 4 KB (Brotli) more, the same in every browser.
 
