@@ -31,6 +31,8 @@ In a `.nwui` template: `<article @attributes="Html.Raw(Body)"></article>` and `@
   the `nwui-raw` policy, so a Content Security Policy can forbid them without code changes.
 - **Content Security Policy.** Recommended: `trusted-types nwui nwui-sanitize` (plus `nwui-raw` only if you use
   the unsafe forms). `nwui-sanitize` is only needed in browsers without `setHTML()`.
+- **Unit tests.** The package also targets `net10.0`, so components using it run under NwUi.Testing's
+  `TestRenderer`; there the raw HTML stays empty (no browser to sanitize it).
 - **Size.** Nothing for an app that references the package without using it. An app using every form
   downloads about 4 KB (Brotli) more, the same in every browser.
 
@@ -50,10 +52,13 @@ prerendered pages. To ban unsafe HTML everywhere, leave `nwui-raw` out of `trust
 - `src/NetWasm.UI.Contrib.RawHtml`: the package (C# API, `build/rawhtml.mjs`, `build/rawhtml.prerender.mjs`,
   build targets).
 - `samples/RawHtmlSample`: every form on a few routes, used by the tests.
+- `tests/NetWasm.UI.Contrib.RawHtml.Tests`: unit tests of the binding with NwUi.Testing (`dotnet test`): when HTML
+  is written, re-written and cleared, which policy is used, and what goes to the prerender hook.
 - `tests/e2e`: Playwright scripts (Chromium, Firefox, WebKit): an XSS corpus through both sanitizers, the app
   under a strict CSP, fragments cleaned up on route changes, and prerendered pages.
 
 ```powershell
+dotnet test tests/NetWasm.UI.Contrib.RawHtml.Tests
 dotnet publish samples/RawHtmlSample -c Release
 node tests/e2e/prerender-e2e.mjs <path to playwright package> samples/RawHtmlSample/bin/Release/net10.0-netwasm/publish
 ```

@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices.JavaScript;
 using NetWasm.UI.Dom;
 using NetWasm.UI.Reactive;
 
@@ -8,8 +7,6 @@ namespace NetWasm.UI.Contrib.RawHtml;
 /// <summary>An allowlist both sanitizers understand. It can only narrow what is kept.</summary>
 public sealed class RawHtmlPolicy
 {
-    private int id;
-
     public RawHtmlPolicy(string[] elements, string[] attributes)
     {
         Elements = elements;
@@ -33,8 +30,6 @@ public sealed class RawHtmlPolicy
     public static RawHtmlPolicy Text { get; } = new(
         ["p", "br", "b", "strong", "i", "em", "u", "s", "code", "pre", "blockquote", "ul", "ol", "li"],
         ["lang", "dir"]);
-
-    internal int Id => id != 0 ? id : id = RawHtmlJs.DefinePolicy(string.Join(" ", Elements), string.Join(" ", Attributes));
 }
 
 /// <summary>
@@ -72,24 +67,25 @@ internal static class RawHtmlBinding
     /// </summary>
     public static void Bind(int nodeId, RawHtmlContent content, bool fragment)
     {
-        JSObject? node = null;
+        var host = RawHtmlHost.Current;
+        object? node = null;
 
         void Apply(string value)
         {
-            if (content.Unsafe) RawHtmlJs.SetHtmlUnsafe(node!, value, fragment);
-            else RawHtmlJs.SetHtml(node!, value, content.Policy.Id, fragment);
+            if (content.Unsafe) host.SetHtmlUnsafe(node!, value, fragment);
+            else host.SetHtml(node!, value, content.Policy, fragment);
         }
 
         NetWasm.UI.Html.OnMount(() =>
         {
             Renderer.Flush();
-            if (RawHtmlJs.IsPrerendering())
+            if (host.IsPrerendering)
             {
-                // Written by the prerender host: sanitized, or for the unsafe forms as it is if the build allows it.
-                RawHtmlJs.PrerenderHtml(nodeId, content.Html(), content.Policy.Id, fragment, content.Unsafe);
+                // Written by the prerender hook: sanitized, or for the unsafe forms as it is if the build allows it.
+                host.Prerender(nodeId, content.Html(), content.Policy, fragment, content.Unsafe);
                 return;
             }
-            node = RawHtmlJs.NodeById(nodeId);
+            node = host.Node(nodeId);
             if (node is not null) Apply(content.Html());
         });
 
@@ -102,8 +98,8 @@ internal static class RawHtmlBinding
         NetWasm.UI.Html.OnCleanup(() =>
         {
             if (node is null) return;
-            if (fragment) RawHtmlJs.Clear(node);
-            node.Dispose();
+            if (fragment) host.Clear(node);
+            host.Release(node);
             node = null;
         });
     }
@@ -141,31 +137,4 @@ public static class RawHtmlExtensions
         RawHtmlBinding.Bind(anchor.Id, content, fragment: true);
         return anchor;
     }
-}
-
-internal static partial class RawHtmlJs
-{
-    private const string Module = "nwui.contrib.rawhtml";
-
-    [JSImport("setHtml", Module)]
-    internal static partial void SetHtml(JSObject node, string html, int policy, bool fragment);
-
-    [JSImport("setHtmlUnsafe", Module)]
-    internal static partial void SetHtmlUnsafe(JSObject node, string html, bool fragment);
-
-    [JSImport("clear", Module)]
-    internal static partial void Clear(JSObject anchor);
-
-    [JSImport("definePolicy", Module)]
-    internal static partial int DefinePolicy(string elements, string attributes);
-
-    [JSImport("isPrerendering", Module)]
-    internal static partial bool IsPrerendering();
-
-    [JSImport("prerenderHtml", Module)]
-    internal static partial void PrerenderHtml(int id, string html, int policy, bool fragment, bool @unsafe);
-
-    // dom.mjs exports it for an app's own imports (element handles); it works for any node, anchors included.
-    [JSImport("nodeById", "nwui.dom")]
-    internal static partial JSObject? NodeById(int id);
 }

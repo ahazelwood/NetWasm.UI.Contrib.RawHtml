@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   package:
-    # Packs the package, then publishes the sample against the packed .nupkg (what NuGet users get, not the
+    # Runs the unit tests, packs the package, then publishes the sample against the packed .nupkg (what NuGet users get, not the
     # project reference), checks what ends up in the app, its size, and runs the E2E tests in Chromium, Firefox
     # and WebKit.
     runs-on: ubuntu-latest
@@ -40,6 +40,9 @@ jobs:
 
       - name: Build from source
         run: dotnet build samples/RawHtmlSample
+
+      - name: Unit tests
+        run: dotnet test tests/NetWasm.UI.Contrib.RawHtml.Tests
 
       - name: Pack
         run: |
