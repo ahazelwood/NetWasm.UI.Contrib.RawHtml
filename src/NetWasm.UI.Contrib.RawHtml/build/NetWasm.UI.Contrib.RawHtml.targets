@@ -1,0 +1,22 @@
+<Project>
+  <!-- NetWasm.UI.Contrib.RawHtml: registers the nwui.contrib.rawhtml module in browser apps, and passes its settings to
+       prerendering through NwUi.Browser's generic prerender options (an NwUi.Browser without them ignores them).
+
+       NetWasmUIContribRawHtmlPrerenderUnsafe   true (default): the unsafe forms (Html.RawUnsafe, Html.RawFragmentUnsafe)
+                                                are written into prerendered pages as they are, like the app shows them.
+                                                To ban unsafe HTML everywhere, leave nwui-raw out of the trusted-types
+                                                directive AND set this to false; prerendered pages then leave them empty.
+       NetWasmUIContribRawHtmlAddModule         false to register rawhtml.mjs yourself. -->
+  <PropertyGroup>
+    <NetWasmUIContribRawHtmlPrerenderUnsafe Condition="'$(NetWasmUIContribRawHtmlPrerenderUnsafe)' == ''">true</NetWasmUIContribRawHtmlPrerenderUnsafe>
+    <NetWasmUIContribRawHtmlModulePath>$(MSBuildThisFileDirectory)rawhtml.mjs</NetWasmUIContribRawHtmlModulePath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(NetWasmUIContribRawHtmlAddModule)' != 'false' and '$(NetWasmJavaScriptHosts)' != 'worker' and ('$(_NetWasmWorkerKind)' == 'jsexport' or '$(OutputType)' == 'Exe')">
+    <NetWasmJavaScriptModule Include="$(NetWasmUIContribRawHtmlModulePath)" Module="nwui.contrib.rawhtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <NetWasmUIPrerenderOption Include="nwui.contrib.rawhtml.unsafe" Value="$(NetWasmUIContribRawHtmlPrerenderUnsafe)" />
+    <!-- The build-time sanitizer, used only while prerendering; never part of the app. -->
+    <NetWasmUIPrerenderOption Include="nwui.contrib.rawhtml.sanitizer" Value="$(MSBuildThisFileDirectory)rawhtml.prerender.mjs" />
+  </ItemGroup>
+</Project>

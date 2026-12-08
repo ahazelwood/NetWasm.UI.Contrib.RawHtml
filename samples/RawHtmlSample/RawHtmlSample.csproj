@@ -1,0 +1,29 @@
+<Project Sdk="NetWasm.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
+    <NetWasmTypeNames>false</NetWasmTypeNames>
+    <RootNamespace>RawHtmlSample</RootNamespace>
+    <AssemblyName>RawHtmlSample</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
+    <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
+    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.RawHtml\NetWasm.UI.Contrib.RawHtml.csproj" />
+    <Content Include="index.html;app.mjs" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Prerendered pages, for the prerender tests. Sanitized and unsafe content is prerendered only with an NwUi.Browser
+       that has the generic prerender hook; with 0.20.0 those boxes prerender empty and fill in when the app starts. -->
+  <PropertyGroup>
+    <NetWasmUIPrerender>true</NetWasmUIPrerender>
+    <NetWasmUIPrerenderShell>404.html</NetWasmUIPrerenderShell>
+  </PropertyGroup>
+  <ItemGroup>
+    <NetWasmUIPrerenderRoute Include="/rawtree;/rawtemplate;/rawcorpus;/rawunsafe;/other" />
+  </ItemGroup>
+
+  <!-- A ProjectReference doesn't import the package's build targets, as a PackageReference would. -->
+  <Import Project="..\..\src\NetWasm.UI.Contrib.RawHtml\build\NetWasm.UI.Contrib.RawHtml.targets" />
+</Project>

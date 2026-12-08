@@ -1,0 +1,22 @@
+<Project Sdk="NetWasm.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>NetWasm.UI.Contrib.RawHtml</RootNamespace>
+    <PackageId>NetWasm.UI.Contrib.RawHtml</PackageId>
+    <IsPackable>true</IsPackable>
+    <Description>Raw HTML for NetWasm.UI, sanitized by default: Html.Raw(html) as the content of any element and Html.RawFragment(html) as a whole tree in place. Uses the browser's setHTML() where it exists and a small allowlist sanitizer elsewhere. A community package, not part of NetWasm.UI.</Description>
+    <PackageTags>netwasm;netwasm-ui;webassembly;html;sanitizer</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
+    <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- NuGet imports build/<PackageId>.targets; the JS modules sit next to it. rawhtml.prerender.mjs runs only while
+         pages prerender, from this folder: it is never copied into an app. -->
+    <None Include="build\NetWasm.UI.Contrib.RawHtml.targets;build\rawhtml.mjs;build\rawhtml.prerender.mjs" Pack="true" PackagePath="build;buildTransitive" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+</Project>

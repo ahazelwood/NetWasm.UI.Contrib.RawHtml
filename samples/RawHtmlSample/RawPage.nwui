@@ -1,0 +1,11 @@
+@using NetWasm.UI.Contrib.RawHtml
+@* Raw HTML from a template: on any element with @attributes, and a whole tree in place with @render. *@
+<section id="raw-template">
+    <article class="from-template" @attributes="Html.Raw(Body)"></article>
+    <div id="tree-host">@render(Html.RawFragment(Tree))</div>
+</section>
+
+@code {
+    private const string Body = "<p>Template <b>body</b><img src=x onerror=alert(1)></p>";
+    private const string Tree = "<header><h3>Doc</h3></header><article><p>One</p><ul><li>a</li><li>b</li></ul></article><footer>end</footer>";
+}

@@ -1,0 +1,67 @@
+# NetWasm.UI.Contrib.RawHtml
+
+Raw HTML for [NetWasm.UI](https://github.com/matengo/NetWasm.UI), sanitized by default. A community package:
+NetWasm.UI itself deliberately has no raw HTML binding (see its `docs/security.md`), and this package keeps it that
+way by living outside the core.
+
+> **Status: prototype, not published yet.** The code here comes from the design discussed in
+> [matengo/NetWasm.UI#121](https://github.com/matengo/NetWasm.UI/issues/121). APIs may change before 0.1.
+
+```csharp
+using NetWasm.UI.Contrib.RawHtml;
+
+Article(Class("post"), Html.Raw(post.Body))           // element content, sanitized
+Div(Class("preview"), Html.Raw(() => preview.Value))  // reactive: replaced when it changes
+Div(Html.Raw(comment.Body, RawHtmlPolicy.Text))       // a tighter allowlist
+Footer(Html.RawUnsafe(trustedHtml))                   // not sanitized; a CSP can forbid it
+Html.RawFragment(markdownHtml)                        // a whole tree in place, no element around it
+```
+
+In a `.nwui` template: `<article @attributes="Html.Raw(Body)"></article>` and `@render(Html.RawFragment(Tree))`.
+
+## How it works
+
+- **Sanitized by default.** The browser's `Element.setHTML()` where it exists; elsewhere (Safari today) the
+  package's own small allowlist sanitizer: it parses into an inert document and rebuilds only what the allowlist
+  keeps, never re-parsing its output. Both get the same allowlist and URL rule. No third-party code.
+- **Policies.** `RawHtmlPolicy.Default` (what markdown produces: text, headings, lists, links, images, tables,
+  code) and `RawHtmlPolicy.Text` (formatting only), or your own allowlist. Scripts, event handlers and
+  `javascript:` URLs are always removed.
+- **Unsafe forms** (`Html.RawUnsafe`, `Html.RawFragmentUnsafe`) for HTML you trust. Under Trusted Types they need
+  the `nwui-raw` policy, so a Content Security Policy can forbid them without code changes.
+- **Content Security Policy.** Recommended: `trusted-types nwui nwui-sanitize` (plus `nwui-raw` only if you use
+  the unsafe forms). `nwui-sanitize` is only needed in browsers without `setHTML()`.
+- **Size.** Nothing for an app that references the package without using it. An app using every form
+  downloads about 4 KB (Brotli) more, the same in every browser.
+
+## Prerendering
+
+With NetWasm.UI's publish-time prerendering, the content appears when the app starts. Putting it into the
+prerendered page needs a generic prerender hook in NwUi.Browser that isn't released yet; this package already
+uses it when it's there. Its build-time sanitizer (`build/rawhtml.prerender.mjs`) runs only while pages
+prerender and is never part of the app.
+
+`NetWasmUIContribRawHtmlPrerenderUnsafe` (default `true`) controls whether the unsafe forms are written into
+prerendered pages. To ban unsafe HTML everywhere, leave `nwui-raw` out of `trusted-types` **and** set it to
+`false`: Trusted Types can't reach HTML that's already in the page.
+
+## Repository layout
+
+- `src/NetWasm.UI.Contrib.RawHtml`: the package (C# API, `build/rawhtml.mjs`, `build/rawhtml.prerender.mjs`,
+  build targets).
+- `samples/RawHtmlSample`: every form on a few routes, used by the tests.
+- `tests/e2e`: Playwright scripts (Chromium, Firefox, WebKit): an XSS corpus through both sanitizers, the app
+  under a strict CSP, fragments cleaned up on route changes, and prerendered pages.
+
+```powershell
+dotnet publish samples/RawHtmlSample -c Release
+node tests/e2e/prerender-e2e.mjs <path to playwright package> samples/RawHtmlSample/bin/Release/net10.0-netwasm/publish
+```
+
+## Security
+
+Please report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT
