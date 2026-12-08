@@ -1,6 +1,7 @@
 <Project Sdk="NetWasm.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <!-- net10.0: for unit tests with NwUi.Testing (no browser; raw HTML stays empty there). -->
+    <TargetFrameworks>net10.0-netwasm;net10.0</TargetFrameworks>
     <OutputType>Library</OutputType>
     <RootNamespace>NetWasm.UI.Contrib.RawHtml</RootNamespace>
     <PackageId>NetWasm.UI.Contrib.RawHtml</PackageId>
@@ -11,7 +12,15 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-netwasm'">
     <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-netwasm'">
+    <DefineConstants>$(DefineConstants);NETWASM_BROWSER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NetWasm.UI.Contrib.RawHtml.Tests" />
   </ItemGroup>
   <ItemGroup>
     <!-- NuGet imports build/<PackageId>.targets; the JS modules sit next to it. rawhtml.prerender.mjs runs only while
