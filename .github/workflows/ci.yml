@@ -77,6 +77,7 @@ jobs:
           node tools/size-report.mjs "$RUNNER_TEMP/publish" --name RawHtmlSample --budget size-budget.json \
             --markdown "$GITHUB_STEP_SUMMARY"
 
+      # Each E2E step has its own timeout, so a hung browser fails that step in minutes rather than using up the job's.
       - name: Install Playwright and browsers
         working-directory: tests/e2e
         run: |
@@ -84,12 +85,15 @@ jobs:
           npx playwright install --with-deps chromium firefox webkit
 
       - name: "E2E: XSS corpus, native setHTML vs the fallback"
+        timeout-minutes: 5
         run: node tests/e2e/run3.mjs "$PWD/tests/e2e/node_modules/playwright"
 
       - name: "E2E: the app under a strict CSP"
+        timeout-minutes: 5
         run: node tests/e2e/app-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/publish"
 
       - name: "E2E: fragments and templates across route changes"
+        timeout-minutes: 5
         run: node tests/e2e/tree-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/publish"
 
       # prerender-e2e.mjs and unsafe-e2e.mjs need an NwUi.Browser with the generic prerender hook (not released yet).
