@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    # Packs the package, then publishes the sample against the packed .nupkg (what NuGet users get, not the
+    # project reference), checks what ends up in the app, its size, and runs the E2E tests in Chromium, Firefox
+    # and WebKit.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      # A version per run, so a package cached by an earlier run is never picked up instead.
+      CI_VERSION_SUFFIX: ci.${{ github.run_id }}.${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build from source
+        run: dotnet build samples/RawHtmlSample
+
+      - name: Pack
+        run: |
+          dotnet pack src/NetWasm.UI.Contrib.RawHtml -c Release -p:VersionSuffix=$CI_VERSION_SUFFIX -o "$RUNNER_TEMP/feed"
+          ls -l "$RUNNER_TEMP/feed"
+          unzip -l "$RUNNER_TEMP"/feed/*.nupkg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nupkg
+          path: ${{ runner.temp }}/feed/*.nupkg
+
+      - name: Publish the sample from the package (Oz, as NetWasm.UI measures)
+        run: |
+          VERSION=$(ls "$RUNNER_TEMP"/feed/*.nupkg | sed -E 's/.*NetWasm\.UI\.Contrib\.RawHtml\.(.*)\.nupkg/\1/')
+          echo "Package version: $VERSION"
+          dotnet publish samples/RawHtmlSample -c Release -p:NetWasmOptimization=Oz \
+            -p:RawHtmlPackageVersion=$VERSION -p:RestoreAdditionalProjectSources="$RUNNER_TEMP/feed" -o "$RUNNER_TEMP/publish"
+
+      - name: What the app ships
+        run: |
+          P="$RUNNER_TEMP/publish"
+          # The browser module is bundled (its Trusted Types policy name is in the page bundle).
+          grep -q 'nwui-sanitize' "$P"/browser/*.mjs
+          # The build-time sanitizer isn't: not bundled, not copied.
+          ! grep -q 'decodeEntities' "$P"/browser/*.mjs
+          ! find "$P" -name 'rawhtml.prerender.mjs' | grep -q .
+          echo "ok"
+
+      - name: Size report and budget
+        run: |
+          node tools/size-report.mjs "$RUNNER_TEMP/publish" --name RawHtmlSample --budget size-budget.json \
+            --markdown "$GITHUB_STEP_SUMMARY"
+
+      - name: Install Playwright and browsers
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox webkit
+
+      - name: "E2E: XSS corpus, native setHTML vs the fallback"
+        run: node tests/e2e/run3.mjs "$PWD/tests/e2e/node_modules/playwright"
+
+      - name: "E2E: the app under a strict CSP"
+        run: node tests/e2e/app-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/publish"
+
+      - name: "E2E: fragments and templates across route changes"
+        run: node tests/e2e/tree-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/publish"
+
+      # prerender-e2e.mjs and unsafe-e2e.mjs need an NwUi.Browser with the generic prerender hook (not released yet).

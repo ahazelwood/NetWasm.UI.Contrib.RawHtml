@@ -1,0 +1,16 @@
+// Pass/fail for the E2E scripts: each check prints ok/FAIL, and the process exits 1 if any failed.
+let failed = 0;
+export function check(name, ok, detail = "") {
+  if (!ok) failed++;
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok || !detail ? "" : "  " + detail}`);
+}
+export function finish() {
+  console.log(failed ? `${failed} check(s) failed` : "all checks passed");
+  process.exitCode = failed ? 1 : 0;
+}
+// Console errors every run expects: a missing favicon, and the messages the tests provoke on purpose.
+export const expectedError = t =>
+  /404|Failed to load resource/.test(t) ||
+  /Html\.Raw replaces an element's children/.test(t) ||
+  /Html\.RawUnsafe was blocked/.test(t) ||
+  /nwui-raw/.test(t);

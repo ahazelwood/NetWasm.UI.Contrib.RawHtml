@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
+import { check, finish, expectedError } from "./check.mjs";
 const require = createRequire(import.meta.url);
 const pw = require(process.argv[2]);
 const dir = process.argv[3];
@@ -47,7 +48,17 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
     console.log(" after leaving /rawtree, leaked:", JSON.stringify(leaked), "| home again:", homeBack.slice(0, 40));
     console.log(" /rawtemplate:", JSON.stringify(tpl), "| leaked after leaving:", tplLeak);
     console.log(" console errors:", errors.length ? [...new Set(errors)].join(" || ") : "none");
+    const tag = `${engine}${force ? " fallback" : ""}`;
+    check(`${tag}: fragment in place, no wrapper`, tree.parent === "main" && tree.siblings.endsWith("header#rt-header article#rt-article footer#rt-footer"), JSON.stringify(tree));
+    check(`${tag}: fragment sanitized`, tree.article === "<p>Para <a>bad link</a></p><ul><li>one</li><li>two</li></ul>" && tree.footer === '<footer id="rt-footer">footer</footer>', JSON.stringify(tree));
+    check(`${tag}: fragment removed on route change`, leaked.length === 0, JSON.stringify(leaked));
+    check(`${tag}: home renders again`, homeBack.startsWith("<p><b>Raw</b>"), homeBack);
+    check(`${tag}: template element content`, tpl.article === '<p>Template <b>body</b><img src="x"></p>', tpl.article);
+    check(`${tag}: template fragment`, tpl.host.startsWith("<header><h3>Doc</h3></header><article><p>One</p>"), tpl.host);
+    check(`${tag}: template content removed on route change`, !tplLeak);
+    check(`${tag}: nothing ran, no unexpected errors`, errors.filter(t => !expectedError(t)).length === 0, errors.join(" || "));
     await page.close();
   }
   await browser.close();
 }
+finish();

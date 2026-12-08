@@ -1,0 +1,8 @@
+{
+  "name": "netwasm-ui-contrib-rawhtml-e2e",
+  "private": true,
+  "description": "Playwright for the E2E scripts (node <script>.mjs <path to node_modules/playwright> <publish dir>).",
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

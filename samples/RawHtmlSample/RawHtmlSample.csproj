@@ -10,7 +10,6 @@
   <ItemGroup>
     <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
     <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
-    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.RawHtml\NetWasm.UI.Contrib.RawHtml.csproj" />
     <Content Include="index.html;app.mjs" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
@@ -24,6 +23,14 @@
     <NetWasmUIPrerenderRoute Include="/rawtree;/rawtemplate;/rawcorpus;/rawunsafe;/other" />
   </ItemGroup>
 
-  <!-- A ProjectReference doesn't import the package's build targets, as a PackageReference would. -->
-  <Import Project="..\..\src\NetWasm.UI.Contrib.RawHtml\build\NetWasm.UI.Contrib.RawHtml.targets" />
+  <!-- The package from source (default), or the packed package: -p:RawHtmlPackageVersion=0.1.0 with the folder holding
+       the .nupkg in RestoreAdditionalProjectSources (CI does this, to test what NuGet users get). -->
+  <ItemGroup Condition="'$(RawHtmlPackageVersion)' != ''">
+    <PackageReference Include="NetWasm.UI.Contrib.RawHtml" Version="$(RawHtmlPackageVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RawHtmlPackageVersion)' == ''">
+    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.RawHtml\NetWasm.UI.Contrib.RawHtml.csproj" />
+  </ItemGroup>
+  <!-- A ProjectReference doesn't import the package's build targets, as a PackageReference does. -->
+  <Import Project="..\..\src\NetWasm.UI.Contrib.RawHtml\build\NetWasm.UI.Contrib.RawHtml.targets" Condition="'$(RawHtmlPackageVersion)' == ''" />
 </Project>
