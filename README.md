@@ -83,7 +83,8 @@ prerendered pages. To ban unsafe HTML everywhere, leave `nwui-raw` out of `trust
 - `tests/e2e`: Playwright scripts (Chromium, Firefox, WebKit): an XSS corpus through both sanitizers, the browser
   module's API under strict CSPs, the app under a strict CSP, fragments cleaned up on route changes, the
   examples app served like GitHub Pages, and prerendered pages.
-- `tools`: the size report, and `pages.mjs`, which prepares a published app for GitHub Pages.
+- `tools`: the size report, the coverage check (`coverage.mjs`), and `pages.mjs`, which prepares a published app
+  for GitHub Pages.
 - `docs`: the documentation.
 
 ```powershell
@@ -92,6 +93,9 @@ node --test tests/unit-js/*.test.mjs
 dotnet publish samples/RawHtmlSample -c Release
 node tests/e2e/api3.mjs <path to playwright package>
 ```
+
+Every change comes with tests, and CI fails if coverage drops below the minimums in `coverage.json`
+(`tools/coverage.mjs` checks the C# results). [AGENTS.md](AGENTS.md) says what each kind of change needs tested.
 
 ## Releasing
 

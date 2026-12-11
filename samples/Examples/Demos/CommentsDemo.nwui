@@ -1,0 +1,28 @@
+@using Examples.Components
+@* Comments from users, each shown by CommentCard (in a component library) with RawHtmlPolicy.UserContent. *@
+<div class="comments-demo">
+    <div class="comments">
+        @foreach (var comment in comments) {
+            <CommentCard @key="comment.Id" Comment="@comment" />
+        }
+    </div>
+    <form class="new-comment" @onsubmit="Post">
+        <label class="field">
+            <span>Your comment (HTML)</span>
+            <textarea rows="3" @bind="draft"></textarea>
+        </label>
+        <button class="btn btn-primary" type="submit">Post</button>
+    </form>
+</div>
+
+@code {
+    private readonly Signal<IReadOnlyList<Comment>> comments = new(Samples.Comments);
+    private readonly Signal<string> draft = new("<p>Hello <b>everyone</b>!</p>");
+
+    private void Post()
+    {
+        if (string.IsNullOrWhiteSpace(draft.Value)) return;
+        comments.Value = [.. comments.Value, new Comment(comments.Value.Count + 1, "You", draft.Value)];
+        draft.Value = "";
+    }
+}

@@ -44,11 +44,18 @@ jobs:
       - name: Build from source
         run: dotnet build samples/RawHtmlSample
 
-      - name: Unit tests (binding, policies, analyzer)
-        run: dotnet test tests/NetWasm.UI.Contrib.RawHtml.Tests
+      - name: Unit tests (binding, policies, analyzer), with coverage
+        run: |
+          dotnet test tests/NetWasm.UI.Contrib.RawHtml.Tests --collect:"XPlat Code Coverage" --results-directory "$RUNNER_TEMP/coverage"
+          node tools/coverage.mjs "$RUNNER_TEMP/coverage"
 
-      - name: Unit tests (build-time sanitizer and prerendering, in Node)
-        run: node --test tests/unit-js/*.test.mjs
+      # The browser module (rawhtml.mjs) needs a real browser: the E2E steps below cover it in three engines.
+      - name: Unit tests (build-time sanitizer and prerendering, in Node), with coverage
+        run: |
+          read -r FILE LINES BRANCHES FUNCTIONS < <(node -p 'const n = require("./coverage.json").node; [n.file, n.lines, n.branches, n.functions].join(" ")')
+          node --test --experimental-test-coverage --test-coverage-include="$FILE" \
+            --test-coverage-lines=$LINES --test-coverage-branches=$BRANCHES --test-coverage-functions=$FUNCTIONS \
+            tests/unit-js/*.test.mjs
 
       - name: Pack
         run: |

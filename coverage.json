@@ -1,0 +1,8 @@
+{
+  "$comment": "Minimum coverage, in percent, checked by CI (tools/coverage.mjs for C#; node --test-coverage-* flags for the build-time sanitizer). Raise these when coverage goes up; lower them only with a reason in the pull request.",
+  "dotnet": {
+    "NetWasm.UI.Contrib.RawHtml": { "lines": 100, "branches": 100 },
+    "NetWasm.UI.Contrib.RawHtml.Analyzers": { "lines": 100, "branches": 95 }
+  },
+  "node": { "file": "src/NetWasm.UI.Contrib.RawHtml/build/rawhtml.prerender.mjs", "lines": 100, "branches": 95, "functions": 100 }
+}

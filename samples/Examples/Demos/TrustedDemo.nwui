@@ -1,0 +1,12 @@
+@using NetWasm.UI.Contrib
+@* Html.RawUnsafe shows markup as it is: only for HTML your own code produced, never for anything a user sent. *@
+<div class="trusted-demo">
+    <figure>
+        <div class="logo">@render(Html.RawUnsafe(Samples.LogoSvg))</div>
+        <figcaption>Html.RawUnsafe: as it is</figcaption>
+    </figure>
+    <figure>
+        <div class="logo sanitized-logo" @attributes="Html.InnerHtml(Samples.LogoSvg)"></div>
+        <figcaption>Html.InnerHtml: sanitized, the SVG is removed</figcaption>
+    </figure>
+</div>

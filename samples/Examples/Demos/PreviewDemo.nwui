@@ -1,0 +1,16 @@
+@using NetWasm.UI.Contrib
+@* Html.InnerHtml with a function: sanitized again each time the signal changes. *@
+<div class="preview-demo">
+    <label class="field">
+        <span>HTML</span>
+        <textarea rows="7" spellcheck="false" @bind="source"></textarea>
+    </label>
+    <p class="caption">Preview</p>
+    <div class="prose preview" @attributes="Html.InnerHtml(() => source.Value)"></div>
+    <p class="caption">What the sanitizer kept</p>
+    <pre class="output">@RawHtml.Sanitize(source.Value)</pre>
+</div>
+
+@code {
+    private readonly Signal<string> source = new(Samples.PreviewStarter);
+}

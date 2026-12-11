@@ -2,17 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- The path the site is served under. tools/pages.mjs sets it for GitHub Pages. Every URL below is relative to it. -->
+  <!-- "/" for local development; tools/pages.mjs rewrites it for GitHub Pages. Every URL below is relative to it. -->
   <base href="/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- The CSP the package recommends: nwui (NetWasm.UI), nwui-sanitize (browsers without Element.setHTML) and nwui-raw
        (only because the "Trusted HTML" example uses Html.RawUnsafe; leave it out if you don't). -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; require-trusted-types-for 'script'; trusted-types nwui nwui-sanitize nwui-raw" />
-  <title>NetWasm.UI.Contrib.RawHtml examples</title>
-  <link rel="icon" href="data:," />
+  <title>NwUi.Contrib.RawHtml – sanitized raw HTML for NetWasm.UI</title>
+  <meta name="description" content="Examples for NwUi.Contrib.RawHtml: raw HTML in NetWasm.UI apps, sanitized by default. Each page shows a live demo next to its source." />
+  <meta name="theme-color" content="#0b0b14" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="site.css" />
+  <link rel="modulepreload" href="app.mjs" />
 </head>
 <body>
+  <div class="boot" aria-hidden="true">
+    <div class="boot-mark">N</div>
+    <p>Loading C#…</p>
+  </div>
+  <noscript><p class="noscript">These examples are a NetWasm.UI app: C# compiled to WebAssembly. Enable JavaScript to see them, or read the <a href="https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml">README on GitHub</a>.</p></noscript>
   <div id="app"></div>
   <script type="module" src="app.mjs"></script>
 </body>

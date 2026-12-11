@@ -1,0 +1,11 @@
+@using System
+@using NetWasm.UI.Contrib
+@* Links inside raw HTML go through the router: the app keeps running, so the time below stays the same. *@
+<div class="links-demo">
+    <nav class="prose cms-menu" @attributes="Html.InnerHtml(Samples.Menu)"></nav>
+    <p class="caption">This app started at <strong class="started">@StartedAt</strong>. Follow a link and come back: it won't change.</p>
+</div>
+
+@code {
+    private static readonly string StartedAt = DateTime.UtcNow.ToString("HH:mm:ss") + " UTC";
+}
