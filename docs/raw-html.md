@@ -7,6 +7,9 @@ sanitizes by default and keeps a strict Content Security Policy working.
 **See it running:** the [examples site](https://ahazelwood.github.io/NetWasm.UI.Contrib.RawHtml/) has one page per
 use below, each with its code; the source is in [`samples/Examples`](../samples/Examples).
 
+**Using an AI coding agent?** See [AI coding assistants](ai-assistants.md): an agent skill, `llms.txt`, and lines
+for your project's `AGENTS.md`.
+
 - [Install](#install)
 - [HTML in place: `Html.Raw`](#html-in-place-htmlraw)
 - [An element's content: `Html.InnerHtml`](#an-elements-content-htmlinnerhtml)

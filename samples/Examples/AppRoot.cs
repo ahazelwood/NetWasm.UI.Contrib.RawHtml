@@ -91,6 +91,8 @@ public sealed class AppRoot : Component
                         External(NuGet, "NuGet"),
                         External(Docs, "Docs"),
                         External(Repo + "/blob/main/CHANGELOG.md", "Changelog"),
+                        External(Repo + "/blob/main/docs/ai-assistants.md", "AI assistants"),
+                        A(Href("llms.txt"), "llms.txt"),
                         External("https://matengo.github.io/NetWasm.UI/", "NetWasm.UI"),
                         Span("MIT licensed")))));
     }

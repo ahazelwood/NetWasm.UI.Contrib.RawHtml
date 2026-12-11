@@ -67,6 +67,9 @@ for (const engine of ["chromium", "firefox", "webkit"]) for (const force of [fal
   check(`${tag}: overview: six example cards`, (await page.$$(".example-grid .example-card")).length === 6);
   check(`${tag}: overview: title`, await title() === "NwUi.Contrib.RawHtml – sanitized raw HTML for NetWasm.UI", await title());
   await fits("the overview");
+  // The footer links the docs for AI coding agents, published next to the site by CI.
+  const llms = await page.$eval('.site-footer a[href="llms.txt"]', a => fetch(a.href).then(r => r.ok ? r.text() : "")).catch(() => "");
+  check(`${tag}: llms.txt is linked and served`, llms.startsWith("# NwUi.Contrib.RawHtml"), llms.slice(0, 80));
   await page.evaluate(() => { window.__sameApp = true; });
 
   // Blog post
@@ -154,7 +157,9 @@ for (const engine of ["chromium", "firefox", "webkit"]) for (const force of [fal
 
   // An unknown page: the app's own 404.
   await page.goto(origin + basePath + "no-such-example");
-  check(`${tag}: unknown page: the app shows its 404`, await ready(".not-found h1") && await title() === "Not found – NwUi.Contrib.RawHtml", await title());
+  const notFoundTitle = await ready(".not-found h1") && await page.waitForFunction(() => document.title === "Not found – NwUi.Contrib.RawHtml",
+    null, { timeout: 5000 }).then(() => true, () => false);
+  check(`${tag}: unknown page: the app shows its 404`, notFoundTitle, `${await title()} | ${await page.evaluate(() => location.href)} | ${(await text("#app"))?.slice(0, 80)}`);
 
   check(`${tag}: nothing ran (no dialogs)`, dialogs === 0);
   check(`${tag}: nothing outside the site was requested`, external.length === 0, external.join());

@@ -37,6 +37,9 @@ A pull request is ready only when all of these hold:
 - **Public API.** A unit test for each new member, the member in `PublicAPI.Unshipped.txt`, a snippet in
   `tests/NetWasm.UI.Contrib.RawHtml.Tests/DocsSnippets.cs` that compiles what the docs show, and a line in
   `CHANGELOG.md`.
+- **Anything users see in the API or the docs.** Update the docs for coding agents in the same pull request:
+  `skills/nwui-contrib-rawhtml/SKILL.md` (the API table and the rules), `llms.txt`, and the `AGENTS.md` lines in
+  `docs/ai-assistants.md`. Their code must match the real API: copy it from `DocsSnippets.cs`.
 - **The analyzer.** A test that reports the diagnostic and one that doesn't, for each new case.
 - **Prerendering.** A Node test in `tests/unit-js`, and the prerender E2E if the output HTML changes.
 - **The examples site** (`samples/Examples`). `tests/e2e/examples-e2e.mjs` covers each page in three engines,

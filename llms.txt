@@ -1,0 +1,29 @@
+# NwUi.Contrib.RawHtml
+
+> Sanitized raw HTML for NetWasm.UI apps: show HTML from a string (markdown output, CMS content, user comments) with `Html.Raw` or `Html.InnerHtml`. Sanitizes by default with an allowlist policy, works under a strict Content Security Policy with Trusted Types, routes links inside the HTML through the app's router, and prerenders.
+
+Key facts for code generation:
+
+- The NuGet package is `NwUi.Contrib.RawHtml`; the namespace is `NetWasm.UI.Contrib` (`using NetWasm.UI.Contrib;`). It needs NwUi and NwUi.Browser 0.20.0 or later. Nothing goes in `index.html` or `Program.cs`.
+- `Html.Raw(html)` is a node (HTML in place); `Html.InnerHtml(html)` is content for an element (its children). Pass a function, `Html.Raw(() => sig.Value)`, for HTML that changes: `Build()` runs once.
+- In `.nwui` templates write `@render(Html.Raw(x))` or `@attributes="Html.InnerHtml(x)"`, never a bare `@Html.Raw(x)` (build error NWRAW001).
+- Use `RawHtmlPolicy.UserContent` for HTML from users. Never pass user or CMS content to `Html.RawUnsafe` / `Html.InnerHtmlUnsafe`.
+- The CSP's `trusted-types` needs `nwui nwui-sanitize` (and `nwui-raw` only for the unsafe forms).
+- Sanitizing happens in the browser: in NwUi.Testing raw content stays empty and `RawHtml.Sanitize` returns an empty string.
+- All docs in one file: [llms-full.txt](https://ahazelwood.github.io/NetWasm.UI.Contrib.RawHtml/llms-full.txt). An agent skill: [skills/nwui-contrib-rawhtml/SKILL.md](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/main/skills/nwui-contrib-rawhtml/SKILL.md). NetWasm.UI itself: [llms.txt](https://matengo.github.io/NetWasm.UI/llms.txt).
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/main/README.md): what the package does, how it works, prerendering
+- [Raw HTML in NetWasm.UI](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/main/docs/raw-html.md): the complete guide: `Html.Raw`, `Html.InnerHtml`, templates, policies, links and images, `RawHtml.Sanitize`, unsafe HTML, what is removed, CSP, prerendering, tests, troubleshooting
+- [AI coding assistants](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/main/docs/ai-assistants.md): the skill, `llms.txt`, lines for your project's `AGENTS.md`
+
+## Examples
+
+- [Live examples](https://ahazelwood.github.io/NetWasm.UI.Contrib.RawHtml/): one page per use, each with its source
+- [Example sources](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/tree/main/samples/Examples/Demos): a blog post, a live preview, user comments, policies, in-app links, trusted HTML
+
+## Optional
+
+- [Changelog](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/main/CHANGELOG.md)
+- [Security policy](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/main/SECURITY.md)

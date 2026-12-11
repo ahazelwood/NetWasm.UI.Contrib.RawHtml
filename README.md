@@ -34,6 +34,10 @@ its code (source in [`samples/Examples`](https://github.com/ahazelwood/NetWasm.U
 **Documentation: [docs/raw-html.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/blob/main/docs/raw-html.md)** (usage, policies, what is removed, Content Security
 Policy, prerendering, testing, troubleshooting).
 
+**Using an AI coding agent?** Give it [llms-full.txt](https://ahazelwood.github.io/NetWasm.UI.Contrib.RawHtml/llms-full.txt)
+(all the docs in one file) or the [agent skill](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/tree/main/skills/nwui-contrib-rawhtml),
+and see [AI coding assistants](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/blob/main/docs/ai-assistants.md) for lines to add to your project's `AGENTS.md`.
+
 ## How it works
 
 - **Sanitized by default.** The browser's `Element.setHTML()` where it exists; elsewhere (Safari today) the
@@ -86,6 +90,8 @@ prerendered pages. To ban unsafe HTML everywhere, leave `nwui-raw` out of `trust
 - `tools`: the size report, the coverage check (`coverage.mjs`), and `pages.mjs`, which prepares a published app
   for GitHub Pages.
 - `docs`: the documentation.
+- `skills/nwui-contrib-rawhtml` and `llms.txt`: the docs for AI coding agents (the site also publishes
+  `llms-full.txt`). `AGENTS.md` is for agents working on this repository.
 
 ```powershell
 dotnet test tests/NetWasm.UI.Contrib.RawHtml.Tests
