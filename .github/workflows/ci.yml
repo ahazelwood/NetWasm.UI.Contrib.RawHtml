@@ -44,8 +44,11 @@ jobs:
       - name: Build from source
         run: dotnet build samples/RawHtmlSample
 
-      - name: Unit tests
+      - name: Unit tests (binding, policies, analyzer)
         run: dotnet test tests/NetWasm.UI.Contrib.RawHtml.Tests
+
+      - name: Unit tests (build-time sanitizer and prerendering, in Node)
+        run: node --test tests/unit-js/*.test.mjs
 
       - name: Pack
         run: |
@@ -62,8 +65,22 @@ jobs:
         run: |
           VERSION=$(ls "$RUNNER_TEMP"/feed/*.nupkg | sed -E 's/.*NetWasm\.UI\.Contrib\.RawHtml\.(.*)\.nupkg/\1/')
           echo "Package version: $VERSION"
+          echo "PKG_VERSION=$VERSION" >> "$GITHUB_ENV"
           dotnet publish samples/RawHtmlSample -c Release -p:NetWasmOptimization=Oz \
             -p:RawHtmlPackageVersion=$VERSION -p:RestoreAdditionalProjectSources="$RUNNER_TEMP/feed" -o "$RUNNER_TEMP/publish"
+
+      - name: "Analyzer: a bare @Html.Raw in a template fails the build (from the package)"
+        run: |
+          # A copy inside the repository, so Directory.Build.props applies.
+          cp -r samples/RawHtmlSample samples/.bare-check
+          rm -rf samples/.bare-check/bin samples/.bare-check/obj
+          sed -i 's|<div id="tree-host">|<div id="bare">@Html.Raw("<b>x</b>")</div>\n    <div id="tree-host">|' samples/.bare-check/RawPage.nwui
+          if dotnet build samples/.bare-check -p:RawHtmlPackageVersion=$PKG_VERSION \
+              -p:RestoreAdditionalProjectSources="$RUNNER_TEMP/feed" > "$RUNNER_TEMP/bare.log" 2>&1; then
+            echo "::error::the build succeeded; NWRAW001 should have failed it"; exit 1
+          fi
+          grep 'RawPage.nwui(5,21): error NWRAW001' "$RUNNER_TEMP/bare.log"
+          rm -rf samples/.bare-check
 
       - name: What the app ships
         run: |
@@ -93,6 +110,10 @@ jobs:
       - name: "E2E: XSS corpus, native setHTML vs the fallback"
         timeout-minutes: 5
         run: node tests/e2e/run3.mjs "$PWD/tests/e2e/node_modules/playwright"
+
+      - name: "E2E: the browser module's API under strict CSPs"
+        timeout-minutes: 5
+        run: node tests/e2e/api3.mjs "$PWD/tests/e2e/node_modules/playwright"
 
       - name: "E2E: the app under a strict CSP"
         timeout-minutes: 5

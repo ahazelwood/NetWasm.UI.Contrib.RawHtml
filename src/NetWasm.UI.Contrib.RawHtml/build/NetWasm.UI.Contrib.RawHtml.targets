@@ -2,7 +2,7 @@
   <!-- NetWasm.UI.Contrib.RawHtml: registers the nwui.contrib.rawhtml module in browser apps, and passes its settings to
        prerendering through NwUi.Browser's generic prerender options (an NwUi.Browser without them ignores them).
 
-       NetWasmUIContribRawHtmlPrerenderUnsafe   true (default): the unsafe forms (Html.RawUnsafe, Html.RawFragmentUnsafe)
+       NetWasmUIContribRawHtmlPrerenderUnsafe   true (default): the unsafe forms (Html.InnerHtmlUnsafe, Html.RawUnsafe)
                                                 are written into prerendered pages as they are, like the app shows them.
                                                 To ban unsafe HTML everywhere, leave nwui-raw out of the trusted-types
                                                 directive AND set this to false; prerendered pages then leave them empty.

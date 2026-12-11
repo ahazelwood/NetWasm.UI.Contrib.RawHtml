@@ -15,14 +15,15 @@ dotnet add package NetWasm.UI.Contrib.RawHtml
 ```csharp
 using NetWasm.UI.Contrib.RawHtml;
 
-El("article", Class("post"), Html.Raw(post.Body))     // element content, sanitized
-Div(Class("preview"), Html.Raw(() => preview.Value))  // reactive: replaced when it changes
-Div(Html.Raw(comment.Body, RawHtmlPolicy.Text))       // a tighter allowlist
-Footer(Html.RawUnsafe(trustedHtml))                   // not sanitized; a CSP can forbid it
-Html.RawFragment(markdownHtml)                        // a whole tree in place, no element around it
+Main(H1(doc.Title), Html.Raw(doc.Body))                    // HTML in place, sanitized (like ASP.NET's @Html.Raw)
+Div(Class("preview"), Html.Raw(() => preview.Value))       // reactive: replaced when it changes
+Div(Html.Raw(comment.Body, RawHtmlPolicy.Text))            // a tighter allowlist
+El("article", Class("post"), Html.InnerHtml(post.Body))    // an element's content, like innerHTML
+Footer(Html.RawUnsafe(trustedHtml))                        // not sanitized; a CSP can forbid it
 ```
 
-In a `.nwui` template: `<article @attributes="Html.Raw(Body)"></article>` and `@render(Html.RawFragment(Tree))`.
+In a `.nwui` template: `<section>@render(Html.Raw(Body))</section>` and
+`<article @attributes="Html.InnerHtml(Body)"></article>`.
 
 **Documentation: [docs/raw-html.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/blob/main/docs/raw-html.md)** (usage, policies, what is removed, Content Security
 Policy, prerendering, testing, troubleshooting).
@@ -35,7 +36,7 @@ Policy, prerendering, testing, troubleshooting).
 - **Policies.** `RawHtmlPolicy.Default` (what markdown produces: text, headings, lists, links, images, tables,
   code) and `RawHtmlPolicy.Text` (formatting only), or your own allowlist. Scripts, event handlers and
   `javascript:` URLs are always removed.
-- **Unsafe forms** (`Html.RawUnsafe`, `Html.RawFragmentUnsafe`) for HTML you trust. Under Trusted Types they need
+- **Unsafe forms** (`Html.InnerHtmlUnsafe`, `Html.RawUnsafe`) for HTML you trust. Under Trusted Types they need
   the `nwui-raw` policy, so a Content Security Policy can forbid them without code changes.
 - **Content Security Policy.** Recommended: `trusted-types nwui nwui-sanitize` (plus `nwui-raw` only if you use
   the unsafe forms). `nwui-sanitize` is only needed in browsers without `setHTML()`.
@@ -60,18 +61,22 @@ prerendered pages. To ban unsafe HTML everywhere, leave `nwui-raw` out of `trust
 
 - `src/NetWasm.UI.Contrib.RawHtml`: the package (C# API, `build/rawhtml.mjs`, `build/rawhtml.prerender.mjs`,
   build targets).
+- `src/NetWasm.UI.Contrib.RawHtml.Analyzers`: the analyzer shipped in the package (NWRAW001).
 - `samples/RawHtmlSample`: every form on a few routes, used by the tests.
-- `tests/NetWasm.UI.Contrib.RawHtml.Tests`: unit tests of the binding with NwUi.Testing (`dotnet test`): when HTML
-  is written, re-written and cleared, which policy is used, and what goes to the prerender hook. `DocsSnippets.cs`
-  holds the documentation's examples, so they keep compiling.
+- `tests/NetWasm.UI.Contrib.RawHtml.Tests`: unit tests with NwUi.Testing and Roslyn: when HTML is written,
+  re-written and cleared, which policy is used, what goes to the prerender hook, and the analyzer.
+  `DocsSnippets.cs` holds the documentation's examples, so they keep compiling.
+- `tests/unit-js`: Node tests of the build-time sanitizer and of the browser module while prerendering.
+- `tests/e2e`: Playwright scripts (Chromium, Firefox, WebKit): an XSS corpus through both sanitizers, the browser
+  module's API under strict CSPs, the app under a strict CSP, fragments cleaned up on route changes, and
+  prerendered pages.
 - `docs`: the documentation.
-- `tests/e2e`: Playwright scripts (Chromium, Firefox, WebKit): an XSS corpus through both sanitizers, the app
-  under a strict CSP, fragments cleaned up on route changes, and prerendered pages.
 
 ```powershell
 dotnet test tests/NetWasm.UI.Contrib.RawHtml.Tests
+node --test tests/unit-js/*.test.mjs
 dotnet publish samples/RawHtmlSample -c Release
-node tests/e2e/prerender-e2e.mjs <path to playwright package> samples/RawHtmlSample/bin/Release/net10.0-netwasm/publish
+node tests/e2e/api3.mjs <path to playwright package>
 ```
 
 ## Releasing

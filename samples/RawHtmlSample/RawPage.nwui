@@ -1,8 +1,8 @@
 @using NetWasm.UI.Contrib.RawHtml
 @* Raw HTML from a template: on any element with @attributes, and a whole tree in place with @render. *@
 <section id="raw-template">
-    <article class="from-template" @attributes="Html.Raw(Body)"></article>
-    <div id="tree-host">@render(Html.RawFragment(Tree))</div>
+    <article class="from-template" @attributes="Html.InnerHtml(Body)"></article>
+    <div id="tree-host">@render(Html.Raw(Tree))</div>
 </section>
 
 @code {

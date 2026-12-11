@@ -31,13 +31,13 @@ public sealed class AppRoot : Component
     private static Node Home() =>
         Section(
             P("Raw HTML, sanitized by default, as element content and as a whole tree in place."),
-            Div(Class("raw-static"), Html.Raw("<p><b>Raw</b> <a href=\"/other\">html</a><img src=x onerror=alert(1)></p>")),
-            Div(Class("raw-reactive"), Html.Raw(() => "<b>" + Router.Current!.Path.Value + "</b>")),
-            Div(Class("raw-unsafe"), Html.RawUnsafe("<i>trusted</i>")),
-            Div(Class("raw-refused"), "own child", Html.Raw("<b>should not replace</b>")));
+            Div(Class("raw-static"), Html.InnerHtml("<p><b>Raw</b> <a href=\"/other\">html</a><img src=x onerror=alert(1)></p>")),
+            Div(Class("raw-reactive"), Html.InnerHtml(() => "<b>" + Router.Current!.Path.Value + "</b>")),
+            Div(Class("raw-unsafe"), Html.InnerHtmlUnsafe("<i>trusted</i>")),
+            Div(Class("raw-refused"), "own child", Html.InnerHtml("<b>should not replace</b>")));
 
     // A whole tree from code-behind, with no element around it: the route page is the fragment itself.
-    private static Node RawTree() => Html.RawFragment(
+    private static Node RawTree() => Html.Raw(
         "<header id=\"rt-header\"><h2>Rendered tree</h2></header>" +
         "<article id=\"rt-article\"><p>Para <a href=\"javascript:alert(1)\">bad link</a></p><ul><li>one</li><li>two</li></ul></article>" +
         "<footer id=\"rt-footer\">footer<script>alert(1)</script></footer>");

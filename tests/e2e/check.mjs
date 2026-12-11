@@ -14,6 +14,6 @@ export function finish() {
 // Console errors every run expects: a missing favicon, and the messages the tests provoke on purpose.
 export const expectedError = t =>
   /404|Failed to load resource/.test(t) ||
-  /Html\.Raw replaces an element's children/.test(t) ||
-  /Html\.RawUnsafe was blocked/.test(t) ||
+  /Html\.InnerHtml replaces an element's children/.test(t) ||
+  /unsafe HTML .* was blocked/.test(t) ||
   /nwui-raw/.test(t);

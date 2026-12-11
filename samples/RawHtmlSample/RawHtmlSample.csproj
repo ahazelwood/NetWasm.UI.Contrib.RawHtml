@@ -30,6 +30,9 @@
   </ItemGroup>
   <ItemGroup Condition="'$(RawHtmlPackageVersion)' == ''">
     <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.RawHtml\NetWasm.UI.Contrib.RawHtml.csproj" />
+    <!-- The package's analyzer, which a PackageReference brings with it. -->
+    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.RawHtml.Analyzers\NetWasm.UI.Contrib.RawHtml.Analyzers.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <!-- A ProjectReference doesn't import the package's build targets, as a PackageReference does. -->
   <Import Project="..\..\src\NetWasm.UI.Contrib.RawHtml\build\NetWasm.UI.Contrib.RawHtml.targets" Condition="'$(RawHtmlPackageVersion)' == ''" />

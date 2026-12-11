@@ -14,6 +14,15 @@ let native, parsePolicy, unsafePolicy;
 const placed = new WeakMap();    // anchor -> the nodes a fragment put before it
 const owned = new WeakSet();     // elements whose children this module set
 
+// DOM clobbering: an element with id="x" (or name="x") makes window.x that element, for any x the window doesn't
+// already have. Ids and names starting with "nwui" are removed from sanitized HTML, so it can never shadow
+// NetWasm.UI's own globals (__nwuiPrerenderHost, nwuiPrerender, __nwuiDev); and the optional globals read here are
+// checked for what they must be, not just for being there.
+const RESERVED_NAME = /^_*nwui/i;
+const isDom = v => typeof globalThis.Node === "function" &&
+  (v instanceof globalThis.Node || (typeof globalThis.HTMLCollection === "function" && v instanceof globalThis.HTMLCollection));
+const trustedTypesApi = () => { const t = globalThis.trustedTypes; return typeof t?.createPolicy === "function" ? t : null; };
+
 const hasNative = () => native ??= typeof globalThis.Element?.prototype.setHTML === "function" &&
   typeof globalThis.Sanitizer?.prototype?.get === "function";
 
@@ -28,6 +37,12 @@ export function definePolicy(elements, attributes) {
   p.elementSet = new Set(p.elements);
   p.attributeSet = new Set(p.attributes.filter(a => !a.startsWith("on")));
   return policies.push(p) - 1;
+}
+
+function reservedNames(root) {
+  for (const el of root.querySelectorAll("[id],[name]")) {
+    for (const name of ["id", "name"]) if (RESERVED_NAME.test(el.getAttribute(name) ?? "")) el.removeAttribute(name);
+  }
 }
 
 function urls(root) {
@@ -48,7 +63,7 @@ function urls(root) {
 //    as setHTML drops it.
 // The result is never serialized and parsed again, so a parser quirk can't turn it into something else.
 function parseInert(html) {
-  parsePolicy ??= globalThis.trustedTypes?.createPolicy("nwui-sanitize", { createHTML: s => s }) ?? { createHTML: s => s };
+  parsePolicy ??= trustedTypesApi()?.createPolicy("nwui-sanitize", { createHTML: s => s }) ?? { createHTML: s => s };
   return new DOMParser().parseFromString(parsePolicy.createHTML(html), "text/html").body;
 }
 
@@ -69,6 +84,7 @@ function sanitizeInto(box, html, p) {
   if (hasNative()) box.setHTML(html, { sanitizer: p.native });   // needs no Trusted Types policy
   else rebuild(parseInert(html), box, p);
   urls(box);
+  reservedNames(box);
 }
 
 /** For tests: the fallback's output for `html` with policy `policy`, as HTML text. */
@@ -76,6 +92,7 @@ export function sanitizeWithFallback(html, policy) {
   const box = document.createElement("div");
   rebuild(parseInert(html), box, policies[policy]);
   urls(box);
+  reservedNames(box);
   return box.innerHTML;
 }
 
@@ -99,7 +116,7 @@ export function clear(anchor) {
 // An element that already has children the renderer made would lose them: refuse, loudly.
 function refused(target, fragment) {
   if (fragment || owned.has(target) || !target.firstChild) return false;
-  console.error("NetWasm.UI.Contrib.RawHtml: Html.Raw replaces an element's children, but this element has its own. Use an empty element.", target);
+  console.error("NetWasm.UI.Contrib.RawHtml: Html.InnerHtml replaces an element's children, but this element has its own. Use an empty element, or Html.Raw.", target);
   return true;
 }
 
@@ -119,13 +136,13 @@ export function setHtml(target, html, policy, fragment) {
 export function setHtmlUnsafe(target, html, fragment) {
   if (refused(target, fragment)) return;
   try {
-    unsafePolicy ??= globalThis.trustedTypes?.createPolicy("nwui-raw", { createHTML: s => s }) ?? { createHTML: s => s };
+    unsafePolicy ??= trustedTypesApi()?.createPolicy("nwui-raw", { createHTML: s => s }) ?? { createHTML: s => s };
     const box = document.createElement("div");
     box.setHTMLUnsafe(unsafePolicy.createHTML(html));
     place(target, box, fragment);
   } catch (e) {
     if (fragment) clear(target); else target.replaceChildren();
-    console.error("NetWasm.UI.Contrib.RawHtml: Html.RawUnsafe was blocked. Add nwui-raw to the trusted-types directive to allow it.", e);
+    console.error("NetWasm.UI.Contrib.RawHtml: unsafe HTML (Html.InnerHtmlUnsafe, Html.RawUnsafe) was blocked. Add nwui-raw to the trusted-types directive to allow it.", e);
   }
 }
 
@@ -139,9 +156,13 @@ export function setHtmlUnsafe(target, html, fragment) {
 // NwUi.Browser, or in the browser) nothing is written and the content appears when the app starts; without the
 // sanitizer module, sanitized content isn't prerendered either (fails closed).
 
-const hook = () => { const h = globalThis.nwuiPrerender; return h?.version >= 1 ? h : null; };
+// Elements with these ids (DOM clobbering) are not a hook or a prerender host.
+const hook = () => { const h = globalThis.nwuiPrerender; return !isDom(h) && h?.version >= 1 ? h : null; };
 
-export function isPrerendering() { return hook() !== null || globalThis.__nwuiPrerenderHost !== undefined; }
+export function isPrerendering() {
+  const host = globalThis.__nwuiPrerenderHost;
+  return hook() !== null || (host !== undefined && host !== null && !isDom(host));
+}
 
 // A local path (Windows or POSIX) as a file: URL, without node:url, which a browser bundle can't import.
 const fileUrl = p => "file://" + (p.startsWith("/") ? "" : "/") +

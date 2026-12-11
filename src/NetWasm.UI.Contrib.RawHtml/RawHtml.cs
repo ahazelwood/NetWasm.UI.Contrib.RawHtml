@@ -33,8 +33,8 @@ public sealed class RawHtmlPolicy
 }
 
 /// <summary>
-/// Element content that sets the element's children from HTML: <c>Div(Class("post"), Html.Raw(body))</c> in C#, or
-/// <c>&lt;article @attributes="Html.Raw(body)"&gt;&lt;/article&gt;</c> in a template. The element must have no other children.
+/// Element content that sets the element's children from HTML: <c>Div(Class("post"), Html.InnerHtml(body))</c> in C#, or
+/// <c>&lt;article @attributes="Html.InnerHtml(body)"&gt;&lt;/article&gt;</c> in a template. The element must have no other children.
 /// </summary>
 public sealed class RawHtmlContent : IContent
 {
@@ -55,7 +55,7 @@ public sealed class RawHtmlContent : IContent
 
     public static implicit operator Content(RawHtmlContent content) => Content.Of(content);
 
-    /// <summary>So that <c>@attributes="Html.Raw(...)"</c> works in templates (it takes a <c>Content[]</c>).</summary>
+    /// <summary>So that <c>@attributes="Html.InnerHtml(...)"</c> works in templates (it takes a <c>Content[]</c>).</summary>
     public static implicit operator Content[](RawHtmlContent content) => [Content.Of(content)];
 }
 
@@ -110,25 +110,25 @@ public static class RawHtmlExtensions
     extension(Html)
     {
         /// <summary>Sets the element's content to <paramref name="html"/>, sanitized.</summary>
-        public static RawHtmlContent Raw(string html, RawHtmlPolicy? policy = null) => new(() => html, policy, false);
+        public static RawHtmlContent InnerHtml(string html, RawHtmlPolicy? policy = null) => new(() => html, policy, false);
 
         /// <summary>Reactive: re-sanitized and replaced when the value changes.</summary>
-        public static RawHtmlContent Raw(Func<string> html, RawHtmlPolicy? policy = null) => new(html, policy, false);
+        public static RawHtmlContent InnerHtml(Func<string> html, RawHtmlPolicy? policy = null) => new(html, policy, false);
 
         /// <summary>Not sanitized. Needs <c>trusted-types nwui-raw</c> under Trusted Types.</summary>
-        public static RawHtmlContent RawUnsafe(string html) => new(() => html, null, true);
+        public static RawHtmlContent InnerHtmlUnsafe(string html) => new(() => html, null, true);
 
         /// <summary>
         /// The HTML's nodes in place, with no element around them: a whole tree, or several siblings. Sanitized. The
         /// nodes are removed when the scope that rendered them is cleaned up.
         /// </summary>
-        public static Node RawFragment(string html, RawHtmlPolicy? policy = null) => Fragment(new(() => html, policy, false));
+        public static Node Raw(string html, RawHtmlPolicy? policy = null) => Fragment(new(() => html, policy, false));
 
-        /// <summary>Reactive form of <c>RawFragment</c>.</summary>
-        public static Node RawFragment(Func<string> html, RawHtmlPolicy? policy = null) => Fragment(new(html, policy, false));
+        /// <summary>Reactive form of <c>Raw</c>.</summary>
+        public static Node Raw(Func<string> html, RawHtmlPolicy? policy = null) => Fragment(new(html, policy, false));
 
         /// <summary>Not sanitized, in place.</summary>
-        public static Node RawFragmentUnsafe(string html) => Fragment(new(() => html, null, true));
+        public static Node RawUnsafe(string html) => Fragment(new(() => html, null, true));
     }
 
     private static Node Fragment(RawHtmlContent content)

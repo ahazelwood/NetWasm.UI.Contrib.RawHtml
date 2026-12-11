@@ -15,14 +15,17 @@ internal static class DocsSnippets
         var preview = new Signal<string>("");
         return
         [
-            El("article", Class("post"), Html.Raw(body)),
+            // docs/raw-html.md
+            Main(H1(title), Html.Raw(body)),
             Div(Class("preview"), Html.Raw(() => preview.Value)),
-            Main(H1(title), Html.RawFragment(body)),
+            El("article", Class("post"), Html.InnerHtml(body)),
+            Div(Html.InnerHtml(() => preview.Value)),
             Div(Class("comment"), Html.Raw(comment, RawHtmlPolicy.Text)),
-            Html.RawFragment(body, Docs),
-            Html.RawFragment(() => preview.Value),
+            Html.Raw(body, Docs),
             Footer(Html.RawUnsafe(trusted)),
-            Html.RawFragmentUnsafe(trusted),
+            Div(Class("legal"), Html.InnerHtmlUnsafe(trusted)),
+            // README.md
+            Div(Html.Raw(comment, RawHtmlPolicy.Text)),
         ];
     }
 }

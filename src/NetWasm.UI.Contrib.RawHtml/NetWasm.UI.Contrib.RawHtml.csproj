@@ -8,7 +8,7 @@
     <RootNamespace>NetWasm.UI.Contrib.RawHtml</RootNamespace>
     <PackageId>NetWasm.UI.Contrib.RawHtml</PackageId>
     <IsPackable>true</IsPackable>
-    <Description>Raw HTML for NetWasm.UI, sanitized by default: Html.Raw(html) as the content of any element and Html.RawFragment(html) as a whole tree in place. Uses the browser's setHTML() where it exists and a small allowlist sanitizer elsewhere. A community package, not part of NetWasm.UI.</Description>
+    <Description>Raw HTML for NetWasm.UI, sanitized by default: Html.InnerHtml(html) as the content of any element and Html.Raw(html) as a whole tree in place. Uses the browser's setHTML() where it exists and a small allowlist sanitizer elsewhere. A community package, not part of NetWasm.UI.</Description>
     <PackageTags>netwasm;netwasm-ui;webassembly;html;sanitizer</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -37,6 +37,14 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="NetWasm.UI.Contrib.RawHtml.Tests" />
+  </ItemGroup>
+  <!-- The analyzer (NWRAW001: raw HTML used as template text) ships in analyzers/dotnet/cs. -->
+  <ItemGroup>
+    <ProjectReference Include="..\NetWasm.UI.Contrib.RawHtml.Analyzers\NetWasm.UI.Contrib.RawHtml.Analyzers.csproj"
+                      ReferenceOutputAssembly="false" PrivateAssets="all"
+                      UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+    <None Include="..\NetWasm.UI.Contrib.RawHtml.Analyzers\bin\$(Configuration)\netstandard2.0\NetWasm.UI.Contrib.RawHtml.Analyzers.dll"
+          Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
   <ItemGroup>
     <!-- NuGet imports build/<PackageId>.targets; the JS modules sit next to it. rawhtml.prerender.mjs runs only while
