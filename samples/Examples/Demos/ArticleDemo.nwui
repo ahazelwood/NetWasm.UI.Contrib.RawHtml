@@ -1,0 +1,4 @@
+@using NetWasm.UI.Contrib
+@* A blog post from a CMS or a markdown library, inserted in place and sanitized with the default policy.
+   In a template, write @render(Html.Raw(...)): a bare @Html.Raw(...) would show as text (analyzer NWRAW001). *@
+<article class="prose">@render(Html.Raw(Samples.BlogPost))</article>
