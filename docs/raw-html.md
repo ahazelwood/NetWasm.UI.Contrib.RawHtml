@@ -23,8 +23,6 @@ sanitizes by default and keeps a strict Content Security Policy working.
 dotnet add package NetWasm.UI.Contrib.RawHtml
 ```
 
-(Not on NuGet yet: until 0.1.0 is published, build it from this repository with `dotnet pack`.)
-
 The package needs NwUi and NwUi.Browser 0.20.0 or later. Its build targets register its browser module
 (`nwui.contrib.rawhtml`) in your app; there is nothing to add to `index.html` or `Program.cs`.
 

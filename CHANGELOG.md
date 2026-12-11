@@ -4,7 +4,7 @@ All notable changes to NetWasm.UI.Contrib.RawHtml. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/);
 before 1.0, a minor version may break the API.
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-11
 
 First release. Built and tested against NwUi and NwUi.Browser 0.20.0.
 
