@@ -18,10 +18,12 @@
     <NoWarn>$(NoWarn);CS1591;RS0026;RS0027</NoWarn>
     <!-- An unrecorded public API change fails the build (PublicAPI.Unshipped.txt). -->
     <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
-    <!-- Checks at pack time that both builds have the same API. After 0.1.0 is on NuGet, also compares with the last
-         release (PackageValidationBaselineVersion) and fails the pack on a breaking change; for an intended break in
-         a 0.x minor, pack with -p:GenerateCompatibilitySuppressionFile=true and commit CompatibilitySuppressions.xml. -->
+    <!-- Checks at pack time that both builds have the same API, and compares with the last release on NuGet
+         (PackageValidationBaselineVersion): a breaking change fails the pack. For an intended break in a 0.x minor,
+         pack with -p:GenerateCompatibilitySuppressionFile=true and commit CompatibilitySuppressions.xml. After each
+         release, set the baseline to that version. -->
     <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
