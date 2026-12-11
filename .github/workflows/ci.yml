@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # release.yml runs this first: a release is published only if every check here passes on the tagged commit.
+  workflow_call:
 
 permissions:
   contents: read

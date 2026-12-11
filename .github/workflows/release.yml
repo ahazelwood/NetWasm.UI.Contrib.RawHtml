@@ -1,0 +1,98 @@
+name: Release
+
+# Push a tag such as v0.1.0 (or v0.2.0-preview.1) to publish NetWasm.UI.Contrib.RawHtml to NuGet and create a
+# GitHub release with the package attached. See "Releasing" in README.md for the steps before the tag.
+#
+# NuGet uses Trusted Publishing, so there is no API key to store: on nuget.org, add a Trusted Publishing policy
+# (your profile > Trusted Publishing; owner ahazelwood, repository NetWasm.UI.Contrib.RawHtml, workflow file
+# release.yml), and set the repository variable NUGET_USER to your nuget.org profile name. Without NUGET_USER the
+# NuGet step is skipped and only the GitHub release is created.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    # Every CI check (unit tests, the packed package in Chromium, Firefox and WebKit, size budget) on the tag.
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # the GitHub release
+      id-token: write # OIDC token for NuGet Trusted Publishing
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      NUGET_USER: ${{ vars.NUGET_USER }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Check the version, changelog and public API
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Version: $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          FAIL=
+          # The tag is the version; VersionPrefix must already say so (v0.2.0-preview.1 needs 0.2.0).
+          PREFIX=$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' Directory.Build.props)
+          [ "${VERSION%%-*}" = "$PREFIX" ] \
+            || { echo "::error file=Directory.Build.props::VersionPrefix is $PREFIX, the tag says ${VERSION%%-*}"; FAIL=1; }
+          grep -q "^## \[$VERSION\]" CHANGELOG.md \
+            || { echo "::error file=CHANGELOG.md::CHANGELOG.md has no '## [$VERSION]' section"; FAIL=1; }
+          # The released API is shipped: PublicAPI.Unshipped.txt holds only the header.
+          for f in src/*/PublicAPI.Unshipped.txt; do
+            if tr -d '\r' < "$f" | grep -qv -e '^#nullable enable$' -e '^[[:space:]]*$'; then
+              echo "::error file=$f::Move the lines in $f into PublicAPI.Shipped.txt"; FAIL=1
+            fi
+          done
+          [ -z "$FAIL" ]
+
+      - name: Pack
+        run: |
+          dotnet pack src/NetWasm.UI.Contrib.RawHtml -c Release -p:Version=$VERSION -o "$RUNNER_TEMP/feed"
+          ls -l "$RUNNER_TEMP/feed"
+          test -f "$RUNNER_TEMP/feed/NetWasm.UI.Contrib.RawHtml.$VERSION.nupkg"
+
+      # Exchanges the GitHub OIDC token for a NuGet API key that is valid for one hour.
+      - name: NuGet login (Trusted Publishing)
+        if: env.NUGET_USER != ''
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ env.NUGET_USER }}
+
+      - name: Publish to NuGet
+        if: env.NUGET_USER != ''
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push "$RUNNER_TEMP/feed/*.nupkg" --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRERELEASE=""
+          case "$VERSION" in *-*) PRERELEASE="--prerelease";; esac
+          # The CHANGELOG section for this version is the release text.
+          awk -v v="## [$VERSION]" 'index($0, v) == 1 {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          # Links like (docs/x.md) are relative to the repository root; on the release page they must be absolute.
+          sed -i -E "s#\]\((\./)?([^)#:][^):]*)\)#](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/\2)#g" "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/feed/*.nupkg \
+            --title "NetWasm.UI.Contrib.RawHtml $VERSION" --notes-file "$RUNNER_TEMP/notes.md" $PRERELEASE
