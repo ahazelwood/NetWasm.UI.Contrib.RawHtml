@@ -4,8 +4,13 @@ Raw HTML for [NetWasm.UI](https://github.com/matengo/NetWasm.UI), sanitized by d
 NetWasm.UI itself deliberately has no raw HTML binding (see its `docs/security.md`), and this package keeps it that
 way by living outside the core.
 
-> **Status: prototype, not published yet.** The code here comes from the design discussed in
-> [matengo/NetWasm.UI#121](https://github.com/matengo/NetWasm.UI/issues/121). APIs may change before 0.1.
+> **Status: 0.1, an early release.** From the design discussed in
+> [matengo/NetWasm.UI#121](https://github.com/matengo/NetWasm.UI/issues/121). Until 1.0, a minor version may
+> change the API; [CHANGELOG.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/blob/main/CHANGELOG.md) lists what changes.
+
+```powershell
+dotnet add package NetWasm.UI.Contrib.RawHtml
+```
 
 ```csharp
 using NetWasm.UI.Contrib.RawHtml;
@@ -19,7 +24,7 @@ Html.RawFragment(markdownHtml)                        // a whole tree in place, 
 
 In a `.nwui` template: `<article @attributes="Html.Raw(Body)"></article>` and `@render(Html.RawFragment(Tree))`.
 
-**Documentation: [docs/raw-html.md](docs/raw-html.md)** (usage, policies, what is removed, Content Security
+**Documentation: [docs/raw-html.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/blob/main/docs/raw-html.md)** (usage, policies, what is removed, Content Security
 Policy, prerendering, testing, troubleshooting).
 
 ## How it works
@@ -95,7 +100,7 @@ fails on a breaking change.
 
 ## Security
 
-Please report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
+Please report vulnerabilities privately; see [SECURITY.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/blob/main/SECURITY.md).
 
 ## License
 

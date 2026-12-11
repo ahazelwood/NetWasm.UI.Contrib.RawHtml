@@ -1,1 +1,25 @@
 #nullable enable
+NetWasm.UI.Contrib.RawHtml.RawHtmlContent
+NetWasm.UI.Contrib.RawHtml.RawHtmlContent.ApplyTo(NetWasm.UI.Element! parent) -> void
+NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions
+NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.extension(NetWasm.UI.Html!)
+NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy
+NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy.Attributes.get -> string![]!
+NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy.Elements.get -> string![]!
+NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy.RawHtmlPolicy(string![]! elements, string![]! attributes) -> void
+static NetWasm.UI.Contrib.RawHtml.RawHtmlContent.implicit operator NetWasm.UI.Content(NetWasm.UI.Contrib.RawHtml.RawHtmlContent! content) -> NetWasm.UI.Content
+static NetWasm.UI.Contrib.RawHtml.RawHtmlContent.implicit operator NetWasm.UI.Content[]!(NetWasm.UI.Contrib.RawHtml.RawHtmlContent! content) -> NetWasm.UI.Content[]!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.Raw(System.Func<string!>! html, NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy? policy = null) -> NetWasm.UI.Contrib.RawHtml.RawHtmlContent!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.Raw(string! html, NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy? policy = null) -> NetWasm.UI.Contrib.RawHtml.RawHtmlContent!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.RawFragment(System.Func<string!>! html, NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy? policy = null) -> NetWasm.UI.Node!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.RawFragment(string! html, NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy? policy = null) -> NetWasm.UI.Node!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.RawFragmentUnsafe(string! html) -> NetWasm.UI.Node!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.RawUnsafe(string! html) -> NetWasm.UI.Contrib.RawHtml.RawHtmlContent!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.extension(NetWasm.UI.Html!).Raw(System.Func<string!>! html, NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy? policy = null) -> NetWasm.UI.Contrib.RawHtml.RawHtmlContent!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.extension(NetWasm.UI.Html!).Raw(string! html, NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy? policy = null) -> NetWasm.UI.Contrib.RawHtml.RawHtmlContent!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.extension(NetWasm.UI.Html!).RawFragment(System.Func<string!>! html, NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy? policy = null) -> NetWasm.UI.Node!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.extension(NetWasm.UI.Html!).RawFragment(string! html, NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy? policy = null) -> NetWasm.UI.Node!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.extension(NetWasm.UI.Html!).RawFragmentUnsafe(string! html) -> NetWasm.UI.Node!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions.extension(NetWasm.UI.Html!).RawUnsafe(string! html) -> NetWasm.UI.Contrib.RawHtml.RawHtmlContent!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy.Default.get -> NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy!
+static NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy.Text.get -> NetWasm.UI.Contrib.RawHtml.RawHtmlPolicy!
