@@ -69,6 +69,30 @@ dotnet publish samples/RawHtmlSample -c Release
 node tests/e2e/prerender-e2e.mjs <path to playwright package> samples/RawHtmlSample/bin/Release/net10.0-netwasm/publish
 ```
 
+## Releasing
+
+`.github/workflows/release.yml` publishes to NuGet when a `v*` tag is pushed, after every CI check passes on the
+tagged commit. One-time setup: a Trusted Publishing policy on nuget.org (owner `ahazelwood`, repository
+`NetWasm.UI.Contrib.RawHtml`, workflow `release.yml`) and the repository variable `NUGET_USER` (your nuget.org
+profile name). No API key is stored.
+
+For each release, in a pull request first:
+
+1. `VersionPrefix` in `Directory.Build.props` is the version (for `v0.2.0-preview.1`, `0.2.0`).
+2. `CHANGELOG.md` has a `## [x.y.z] - yyyy-mm-dd` section; it becomes the release notes.
+3. The lines in `src/NetWasm.UI.Contrib.RawHtml/PublicAPI.Unshipped.txt` move to `PublicAPI.Shipped.txt`.
+
+Then tag the merged commit and push the tag:
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow refuses to publish if any of the three is missing. After the release, set
+`PackageValidationBaselineVersion` in the package's project file to the released version, so the next pack
+fails on a breaking change.
+
 ## Security
 
 Please report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
