@@ -10,7 +10,7 @@
     <PackageId>NwUi.Contrib.RawHtml</PackageId>
     <IsPackable>true</IsPackable>
     <Description>Raw HTML for NetWasm.UI, sanitized by default: Html.InnerHtml(html) as the content of any element and Html.Raw(html) as a whole tree in place. Uses the browser's setHTML() where it exists and a small allowlist sanitizer elsewhere. A community package, not part of NetWasm.UI.</Description>
-    <PackageTags>netwasm;netwasm-ui;webassembly;html;sanitizer</PackageTags>
+    <PackageTags>netwasm;wasm;webassembly;ui;signals;reactive;spa;netwasm-ui;html;sanitizer;xss;markdown</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Missing XML docs are tracked by the public API baseline, not by warnings. RS0026/RS0027 (overloads with
