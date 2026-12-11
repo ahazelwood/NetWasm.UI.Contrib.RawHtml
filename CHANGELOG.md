@@ -4,6 +4,16 @@ All notable changes to NetWasm.UI.Contrib.RawHtml. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/);
 before 1.0, a minor version may break the API.
 
+## [0.1.1] - 2026-12-11
+
+No API or behaviour changes; the package's code is the same as 0.1.0.
+
+- The package README (shown on nuget.org) is updated for after the first release.
+- Packing now compares the API with 0.1.0 and fails on a breaking change.
+- Docs for AI coding agents: an agent skill (skills/nwui-contrib-rawhtml/SKILL.md), `llms.txt` and
+  [docs/ai-assistants.md](docs/ai-assistants.md), with lines to paste into a project's `AGENTS.md`.
+- The examples site is redone in the NetWasm.UI style: one page per example, each with its source.
+
 ## [0.1.0] - 2026-12-11
 
 First release, as the NuGet package `NwUi.Contrib.RawHtml`. Built and tested against NwUi and NwUi.Browser 0.20.0.
