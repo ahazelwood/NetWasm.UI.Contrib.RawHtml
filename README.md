@@ -4,9 +4,9 @@ Raw HTML for [NetWasm.UI](https://github.com/matengo/NetWasm.UI), sanitized by d
 NetWasm.UI itself deliberately has no raw HTML binding (see its `docs/security.md`), and this package keeps it that
 way by living outside the core.
 
-> **Status: 0.1, an early release.** From the design discussed in
-> [matengo/NetWasm.UI#121](https://github.com/matengo/NetWasm.UI/issues/121). Until 1.0, a minor version may
-> change the API; [CHANGELOG.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/blob/main/CHANGELOG.md) lists what changes.
+> **Status: 0.1, an early release** ([on NuGet](https://www.nuget.org/packages/NwUi.Contrib.RawHtml)). From the
+> design discussed in [matengo/NetWasm.UI#121](https://github.com/matengo/NetWasm.UI/issues/121). Until 1.0, a minor
+> version may change the API; [CHANGELOG.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/blob/main/CHANGELOG.md) lists what changes.
 
 ```powershell
 dotnet add package NwUi.Contrib.RawHtml
@@ -95,10 +95,14 @@ node tests/e2e/api3.mjs <path to playwright package>
 
 ## Releasing
 
-`.github/workflows/release.yml` publishes to NuGet when a `v*` tag is pushed, after every CI check passes on the
-tagged commit. One-time setup: a Trusted Publishing policy on nuget.org (owner `ahazelwood`, repository
-`NetWasm.UI.Contrib.RawHtml`, workflow `release.yml`) and the repository variable `NUGET_USER` (your nuget.org
-profile name). No API key is stored.
+`.github/workflows/release.yml` publishes when a `v*` tag is pushed, after every CI check passes on the tagged
+commit: it pushes the package to NuGet, creates a GitHub release with the `.nupkg` and the changelog section, then
+deploys the examples site, built from the released package, to GitHub Pages.
+
+It is already set up. NuGet uses Trusted Publishing, so no API key is stored: a policy on nuget.org (package owner
+`wisewebbyone`, this repository, workflow `release.yml`, package `NwUi.Contrib.RawHtml`) and the repository variable
+`NUGET_USER`. Pages uses GitHub Actions as its source, and the `github-pages` environment allows `main` and `v*`
+tags. `.github/workflows/pages.yml` redeploys the examples site from `main` between releases.
 
 For each release, in a pull request first:
 
@@ -106,19 +110,15 @@ For each release, in a pull request first:
 2. `CHANGELOG.md` has a `## [x.y.z] - yyyy-mm-dd` section; it becomes the release notes.
 3. The lines in `src/NetWasm.UI.Contrib.RawHtml/PublicAPI.Unshipped.txt` move to `PublicAPI.Shipped.txt`.
 
-Then tag the merged commit and push the tag:
+The workflow refuses to publish if any of the three is missing. Then tag the merged commit and push the tag:
 
 ```powershell
-git tag v0.1.0
-git push origin v0.1.0
+git tag -a vX.Y.Z -m "NwUi.Contrib.RawHtml X.Y.Z"
+git push origin vX.Y.Z
 ```
 
-The workflow refuses to publish if any of the three is missing. After publishing, it deploys the examples site,
-built from the released package, to GitHub Pages; `.github/workflows/pages.yml` deploys it by hand between
-releases. That needs Pages enabled with GitHub Actions as the source, and the `github-pages` environment
-allowing `v*` tags. After the release, set
-`PackageValidationBaselineVersion` in the package's project file to the released version, so the next pack
-fails on a breaking change.
+After the release, set `PackageValidationBaselineVersion` in the package's project file to the released version,
+so the next pack fails on a breaking change against it.
 
 ## Security
 
