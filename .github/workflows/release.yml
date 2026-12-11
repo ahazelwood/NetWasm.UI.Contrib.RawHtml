@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag such as v0.1.0 (or v0.2.0-preview.1) to publish NetWasm.UI.Contrib.RawHtml to NuGet and create a
+# Push a tag such as v0.1.0 (or v0.2.0-preview.1) to publish the package (NuGet ID NwUi.Contrib.RawHtml) to NuGet and create a
 # GitHub release with the package attached. See "Releasing" in README.md for the steps before the tag.
 #
 # NuGet uses Trusted Publishing, so there is no API key to store: on nuget.org, add a Trusted Publishing policy
@@ -66,7 +66,7 @@ jobs:
         run: |
           dotnet pack src/NetWasm.UI.Contrib.RawHtml -c Release -p:Version=$VERSION -o "$RUNNER_TEMP/feed"
           ls -l "$RUNNER_TEMP/feed"
-          test -f "$RUNNER_TEMP/feed/NetWasm.UI.Contrib.RawHtml.$VERSION.nupkg"
+          test -f "$RUNNER_TEMP/feed/NwUi.Contrib.RawHtml.$VERSION.nupkg"
 
       # Exchanges the GitHub OIDC token for a NuGet API key that is valid for one hour.
       - name: NuGet login (Trusted Publishing)
@@ -95,4 +95,21 @@ jobs:
           # Links like (docs/x.md) are relative to the repository root; on the release page they must be absolute.
           sed -i -E "s#\]\((\./)?([^)#:][^):]*)\)#](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/\2)#g" "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/feed/*.nupkg \
-            --title "NetWasm.UI.Contrib.RawHtml $VERSION" --notes-file "$RUNNER_TEMP/notes.md" $PRERELEASE
+            --title "NwUi.Contrib.RawHtml $VERSION" --notes-file "$RUNNER_TEMP/notes.md" $PRERELEASE
+
+  examples:
+    # The live demo (samples/Examples, built from this release's package by the ci job) on GitHub Pages. Needs Pages
+    # enabled with "GitHub Actions" as the source (Settings > Pages). Runs after the release, so a Pages problem
+    # can't hold up the package.
+    needs: [ci, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

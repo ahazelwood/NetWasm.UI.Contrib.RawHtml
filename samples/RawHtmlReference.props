@@ -1,0 +1,14 @@
+<Project>
+  <!-- How the samples reference the package (NwUi.Contrib.RawHtml): from source (default), or the packed package with
+       -p:RawHtmlPackageVersion=<version> and the folder holding the .nupkg in RestoreAdditionalProjectSources (CI does
+       this, to test what NuGet users get). An app of your own needs only the PackageReference. -->
+  <ItemGroup Condition="'$(RawHtmlPackageVersion)' != ''">
+    <PackageReference Include="NwUi.Contrib.RawHtml" Version="$(RawHtmlPackageVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RawHtmlPackageVersion)' == ''">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\src\NetWasm.UI.Contrib.RawHtml\NetWasm.UI.Contrib.RawHtml.csproj" />
+    <!-- The package's analyzer, which a PackageReference brings with it. -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\src\NetWasm.UI.Contrib.RawHtml.Analyzers\NetWasm.UI.Contrib.RawHtml.Analyzers.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

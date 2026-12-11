@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices.JavaScript;
 
-namespace NetWasm.UI.Contrib.RawHtml;
+namespace NetWasm.UI.Contrib;
 
 /// <summary>The browser module, nwui.contrib.rawhtml (build/rawhtml.mjs).</summary>
 internal sealed class BrowserRawHtmlHost : IRawHtmlHost
@@ -10,6 +10,7 @@ internal sealed class BrowserRawHtmlHost : IRawHtmlHost
     // Each policy is defined in the module once; its allowlist is sent as one space-separated string per list.
     private readonly Dictionary<RawHtmlPolicy, int> policies = new();
     private bool? prerendering;
+    private (bool Enabled, string BasePath)? links;
 
     public bool IsPrerendering => prerendering ??= RawHtmlJs.IsPrerendering();
 
@@ -27,11 +28,22 @@ internal sealed class BrowserRawHtmlHost : IRawHtmlHost
     public void Prerender(int id, string html, RawHtmlPolicy policy, bool fragment, bool @unsafe) =>
         RawHtmlJs.PrerenderHtml(id, html, Id(policy), fragment, @unsafe);
 
+    public void ConfigureLinks(bool enabled, string basePath)
+    {
+        // Sent once, and again only if it changes.
+        if (links is { } current && current.Enabled == enabled && current.BasePath == basePath) return;
+        links = (enabled, basePath);
+        RawHtmlJs.ConfigureLinks(enabled, basePath);
+    }
+
+    public string Sanitize(string html, RawHtmlPolicy policy) => RawHtmlJs.Sanitize(html, Id(policy));
+
     private int Id(RawHtmlPolicy policy)
     {
         if (!policies.TryGetValue(policy, out var id))
         {
-            id = RawHtmlJs.DefinePolicy(string.Join(" ", policy.Elements), string.Join(" ", policy.Attributes));
+            id = RawHtmlJs.DefinePolicy(string.Join(" ", policy.Elements), string.Join(" ", policy.Attributes),
+                policy.ExternalLinkRel ?? string.Empty, policy.LazyImages, policy.RemoteImages);
             policies[policy] = id;
         }
 
@@ -53,7 +65,13 @@ internal static partial class RawHtmlJs
     internal static partial void Clear(JSObject anchor);
 
     [JSImport("definePolicy", Module)]
-    internal static partial int DefinePolicy(string elements, string attributes);
+    internal static partial int DefinePolicy(string elements, string attributes, string externalLinkRel, bool lazyImages, bool remoteImages);
+
+    [JSImport("configureLinks", Module)]
+    internal static partial void ConfigureLinks(bool enabled, string basePath);
+
+    [JSImport("sanitize", Module)]
+    internal static partial string Sanitize(string html, int policy);
 
     [JSImport("isPrerendering", Module)]
     internal static partial bool IsPrerendering();

@@ -2,7 +2,7 @@ using NetWasm.UI.Reactive;
 using NetWasm.UI.Testing;
 using static NetWasm.UI.Html;
 
-namespace NetWasm.UI.Contrib.RawHtml.Tests;
+namespace NetWasm.UI.Contrib.Tests;
 
 // RawHtmlHost.Current is static: no parallel runs in this assembly (see AssemblyInfo.cs).
 public sealed class RawHtmlTests : IDisposable
@@ -14,10 +14,10 @@ public sealed class RawHtmlTests : IDisposable
     public void Dispose() => RawHtmlHost.Current = NullRawHtmlHost.Instance;
 
     [Fact]
-    public void Raw_sets_the_element_content_once_mounted_with_the_default_policy()
+    public void InnerHtml_sets_the_element_content_once_mounted_with_the_default_policy()
     {
         Element? div = null;
-        using var r = TestRenderer.Render(new Lambda(() => div = Div(Html.Raw("<b>hi</b>"))));
+        using var r = TestRenderer.Render(new Lambda(() => div = Div(Html.InnerHtml("<b>hi</b>"))));
 
         Assert.Equal([$"set {div!.Id} <b>hi</b>"], host.Calls);
         Assert.Same(RawHtmlPolicy.Default, host.Policy[div.Id]);
@@ -29,8 +29,8 @@ public sealed class RawHtmlTests : IDisposable
         var custom = new RawHtmlPolicy(["p", "em"], ["lang"]);
         Element? a = null, b = null;
         using var r = TestRenderer.Render(new Lambda(() => Div(
-            a = Div(Html.Raw("<p>a</p>", RawHtmlPolicy.Text)),
-            b = Div(Html.Raw(() => "<p>b</p>", custom)))));
+            a = Div(Html.InnerHtml("<p>a</p>", RawHtmlPolicy.Text)),
+            b = Div(Html.InnerHtml(() => "<p>b</p>", custom)))));
 
         Assert.Same(RawHtmlPolicy.Text, host.Policy[a!.Id]);
         Assert.Same(custom, host.Policy[b!.Id]);
@@ -41,7 +41,7 @@ public sealed class RawHtmlTests : IDisposable
     {
         var body = new Signal<string>("<i>one</i>");
         Element? div = null;
-        using var r = TestRenderer.Render(new Lambda(() => div = Div(Html.Raw(() => body.Value))));
+        using var r = TestRenderer.Render(new Lambda(() => div = Div(Html.InnerHtml(() => body.Value))));
 
         body.Value = "<i>two</i>";
 
@@ -53,7 +53,7 @@ public sealed class RawHtmlTests : IDisposable
     {
         var unrelated = new Signal<int>(0);
         Element? div = null;
-        using var r = TestRenderer.Render(new Lambda(() => div = Div(Html.Raw("<b>x</b>"), Text(() => unrelated.Value.ToString()))));
+        using var r = TestRenderer.Render(new Lambda(() => div = Div(Html.InnerHtml("<b>x</b>"), Text(() => unrelated.Value.ToString()))));
 
         unrelated.Value = 1;
 
@@ -61,10 +61,10 @@ public sealed class RawHtmlTests : IDisposable
     }
 
     [Fact]
-    public void RawUnsafe_skips_the_sanitizer()
+    public void InnerHtmlUnsafe_skips_the_sanitizer()
     {
         Element? div = null;
-        using var r = TestRenderer.Render(new Lambda(() => div = Div(Html.RawUnsafe("<i>trusted</i>"))));
+        using var r = TestRenderer.Render(new Lambda(() => div = Div(Html.InnerHtmlUnsafe("<i>trusted</i>"))));
 
         Assert.Equal([$"set-unsafe {div!.Id} <i>trusted</i>"], host.Calls);
     }
@@ -74,7 +74,7 @@ public sealed class RawHtmlTests : IDisposable
     {
         var shown = new Signal<bool>(true);
         var html = new Signal<string>("<p>tree</p>");
-        using var r = TestRenderer.Render(new Lambda(() => Div(When(() => shown.Value, () => Html.RawFragment(() => html.Value)))));
+        using var r = TestRenderer.Render(new Lambda(() => Div(When(() => shown.Value, () => Html.Raw(() => html.Value)))));
 
         Assert.Single(host.Calls);
         Assert.StartsWith("fragment ", host.Calls[0]);
@@ -96,7 +96,7 @@ public sealed class RawHtmlTests : IDisposable
     {
         var shown = new Signal<bool>(true);
         Element? div = null;
-        using var r = TestRenderer.Render(new Lambda(() => Div(When(() => shown.Value, () => div = Div(Html.Raw("<b>x</b>"))))));
+        using var r = TestRenderer.Render(new Lambda(() => Div(When(() => shown.Value, () => div = Div(Html.InnerHtml("<b>x</b>"))))));
 
         shown.Value = false;
 
@@ -105,9 +105,19 @@ public sealed class RawHtmlTests : IDisposable
     }
 
     [Fact]
-    public void RawFragmentUnsafe_is_an_unsafe_fragment()
+    public void Raw_inserts_in_place_with_the_policy_given()
     {
-        using var r = TestRenderer.Render(new Lambda(() => Div(Html.RawFragmentUnsafe("<i>t</i>"))));
+        using var r = TestRenderer.Render(new Lambda(() => Div(P("before"), Html.Raw("<p>x</p>", RawHtmlPolicy.Text))));
+
+        var call = Assert.Single(host.Calls);
+        Assert.Matches(@"^fragment \d+ <p>x</p>$", call);
+        Assert.Same(RawHtmlPolicy.Text, host.Policy.Values.Single());
+    }
+
+    [Fact]
+    public void RawUnsafe_is_an_unsafe_fragment()
+    {
+        using var r = TestRenderer.Render(new Lambda(() => Div(Html.RawUnsafe("<i>t</i>"))));
 
         Assert.Single(host.Calls);
         Assert.StartsWith("fragment-unsafe ", host.Calls[0]);
@@ -120,7 +130,7 @@ public sealed class RawHtmlTests : IDisposable
         Element? div = null;
         using var r = TestRenderer.Render(new Lambda(() =>
         {
-            div = Div(Html.Raw(() => body.Value));
+            div = Div(Html.InnerHtml(() => body.Value));
             host.Missing.Add(div.Id);
             return div;
         }));
@@ -136,8 +146,8 @@ public sealed class RawHtmlTests : IDisposable
         host.IsPrerendering = true;
         Element? div = null;
         using var r = TestRenderer.Render(new Lambda(() => Div(
-            div = Div(Html.Raw("<b>a</b>", RawHtmlPolicy.Text)),
-            Html.RawFragmentUnsafe("<i>b</i>"))));
+            div = Div(Html.InnerHtml("<b>a</b>", RawHtmlPolicy.Text)),
+            Html.RawUnsafe("<i>b</i>"))));
 
         Assert.Equal(2, host.Calls.Count);
         Assert.Equal($"prerender {div!.Id} <b>a</b> fragment=False unsafe=False policy=text", host.Calls[0]);
@@ -148,8 +158,8 @@ public sealed class RawHtmlTests : IDisposable
     [Fact]
     public void Works_with_attributes_splatting()
     {
-        // The template form: <section @attributes="Html.Raw(Body)"></section>
-        Content[] attributes = Html.Raw("<p>body</p>");
+        // The template form: <section @attributes="Html.InnerHtml(Body)"></section>
+        Content[] attributes = Html.InnerHtml("<p>body</p>");
         Element? article = null;
         using var r = TestRenderer.Render(new Lambda(() => article = Section(Splat(attributes))));
 
@@ -160,9 +170,25 @@ public sealed class RawHtmlTests : IDisposable
     public void Without_a_browser_nothing_is_written()
     {
         RawHtmlHost.Current = NullRawHtmlHost.Instance;
-        using var r = TestRenderer.Render(new Lambda(() => Div(Class("box"), Html.Raw("<b>x</b>"))));
+        using var r = TestRenderer.Render(new Lambda(() => Div(Class("box"), Html.InnerHtml("<b>x</b>"))));
 
         Assert.Equal("", r.Find(".box").Html.Replace("<div class=\"box\">", "").Replace("</div>", ""));
+    }
+}
+
+public class NullRawHtmlHostTests
+{
+    [Fact]
+    public void Writes_nothing_and_never_throws()
+    {
+        var host = NullRawHtmlHost.Instance;
+        Assert.False(host.IsPrerendering);
+        Assert.Null(host.Node(1));
+        host.SetHtml(new object(), "<b>x</b>", RawHtmlPolicy.Default, fragment: false);
+        host.SetHtmlUnsafe(new object(), "<b>x</b>", fragment: true);
+        host.Clear(new object());
+        host.Release(new object());
+        host.Prerender(1, "<b>x</b>", RawHtmlPolicy.Default, fragment: false, @unsafe: false);
     }
 }
 

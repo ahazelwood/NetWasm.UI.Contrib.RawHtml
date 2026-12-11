@@ -1,6 +1,6 @@
 // Generated from tests/e2e/page3.mjs plus prerender-specific cases. Every vector, as element content and as a fragment.
 using NetWasm.UI;
-using NetWasm.UI.Contrib.RawHtml;
+using NetWasm.UI.Contrib;
 using static NetWasm.UI.Html;
 
 namespace RawHtmlSample;
@@ -81,8 +81,8 @@ internal static class RawCorpus
         items[0] = Id("corpus");
         for (var i = 0; i < Vectors.Length; i++)
         {
-            items[1 + i * 2] = Div(Class("c"), Attr("data-i", i.ToString()), Html.Raw(Vectors[i]));
-            items[2 + i * 2] = Div(Class("f"), Attr("data-i", i.ToString()), Html.RawFragment(Vectors[i]));
+            items[1 + i * 2] = Div(Class("c"), Attr("data-i", i.ToString()), Html.InnerHtml(Vectors[i]));
+            items[2 + i * 2] = Div(Class("f"), Attr("data-i", i.ToString()), Html.Raw(Vectors[i]));
         }
         return Section(items);
     }

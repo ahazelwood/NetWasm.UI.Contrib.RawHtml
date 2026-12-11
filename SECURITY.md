@@ -14,9 +14,9 @@ You'll get an answer within a week. Fixes are released as a patch version with a
 
 ## Scope
 
-- The sanitized forms (`Html.Raw`, `Html.RawFragment`) letting script run, a handler or `javascript:` URL
+- The sanitized forms (`Html.InnerHtml`, `Html.Raw`) letting script run, a handler or `javascript:` URL
   through, or an element outside the policy's allowlist, in the browser or in prerendered pages.
-- The unsafe forms (`Html.RawUnsafe`, `Html.RawFragmentUnsafe`) working when the Content Security Policy's
+- The unsafe forms (`Html.InnerHtmlUnsafe`, `Html.RawUnsafe`) working when the Content Security Policy's
   `trusted-types` directive doesn't list `nwui-raw`.
 
 Out of scope: HTML passed to the unsafe forms doing what HTML does, and the browser's own `setHTML()` behaviour

@@ -1,0 +1,22 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- The examples app: one page per way to use NetWasm.UI.Contrib.RawHtml. Published to GitHub Pages as the live demo. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
+    <NetWasmTypeNames>false</NetWasmTypeNames>
+    <RootNamespace>Examples</RootNamespace>
+    <AssemblyName>Examples</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
+    <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
+    <Content Include="index.html;app.mjs;site.css" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Examples.Components\Examples.Components.csproj" />
+  </ItemGroup>
+  <Import Project="..\RawHtmlReference.props" />
+  <!-- A ProjectReference doesn't import the package's build targets, as a PackageReference does. -->
+  <Import Project="..\..\src\NetWasm.UI.Contrib.RawHtml\build\NwUi.Contrib.RawHtml.targets" Condition="'$(RawHtmlPackageVersion)' == ''" />
+</Project>

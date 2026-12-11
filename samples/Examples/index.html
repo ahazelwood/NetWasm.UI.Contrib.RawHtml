@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- The path the site is served under. tools/pages.mjs sets it for GitHub Pages. Every URL below is relative to it. -->
+  <base href="/" />
+  <!-- The CSP the package recommends: nwui (NetWasm.UI), nwui-sanitize (browsers without Element.setHTML) and nwui-raw
+       (only because the "Trusted HTML" example uses Html.RawUnsafe; leave it out if you don't). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; require-trusted-types-for 'script'; trusted-types nwui nwui-sanitize nwui-raw" />
+  <title>NetWasm.UI.Contrib.RawHtml examples</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-namespace NetWasm.UI.Contrib.RawHtml.Tests;
+namespace NetWasm.UI.Contrib.Tests;
 
 internal sealed class Lambda(Func<Node> build) : Component
 {

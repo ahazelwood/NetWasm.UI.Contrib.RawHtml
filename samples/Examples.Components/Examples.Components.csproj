@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A component library: netstandard2.1, so the same build runs in browser apps and in net10.0 tests. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Examples.Components</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
+  </ItemGroup>
+  <Import Project="..\RawHtmlReference.props" />
+</Project>

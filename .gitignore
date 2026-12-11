@@ -8,3 +8,5 @@ node_modules/
 TestResults/
 artifacts/
 node_modules/
+# CI's analyzer check builds a copy of the sample here.
+samples/.bare-check/

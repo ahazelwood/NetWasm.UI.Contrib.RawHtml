@@ -1,4 +1,4 @@
-namespace NetWasm.UI.Contrib.RawHtml;
+namespace NetWasm.UI.Contrib;
 
 /// <summary>
 /// Where raw HTML goes: the browser module (nwui.contrib.rawhtml) in apps, a fake in unit tests. Node handles are
@@ -24,6 +24,12 @@ internal interface IRawHtmlHost
 
     /// <summary>While prerendering: hands the HTML to the prerender hook for node <paramref name="id"/>.</summary>
     void Prerender(int id, string html, RawHtmlPolicy policy, bool fragment, bool @unsafe);
+
+    /// <summary>Whether plain clicks on same-site links under <paramref name="basePath"/> go through the router.</summary>
+    void ConfigureLinks(bool enabled, string basePath);
+
+    /// <summary>The sanitized HTML as a string.</summary>
+    string Sanitize(string html, RawHtmlPolicy policy);
 }
 
 internal static class RawHtmlHost
@@ -58,4 +64,8 @@ internal sealed class NullRawHtmlHost : IRawHtmlHost
     public void Release(object node) { }
 
     public void Prerender(int id, string html, RawHtmlPolicy policy, bool fragment, bool @unsafe) { }
+
+    public void ConfigureLinks(bool enabled, string basePath) { }
+
+    public string Sanitize(string html, RawHtmlPolicy policy) => string.Empty;
 }

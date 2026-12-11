@@ -13,9 +13,9 @@ permissions:
 
 jobs:
   package:
-    # Runs the unit tests, packs the package, then publishes the sample against the packed .nupkg (what NuGet users get, not the
-    # project reference), checks what ends up in the app, its size, and runs the E2E tests in Chromium, Firefox
-    # and WebKit.
+    # Runs the unit tests, packs the package, then publishes the sample and the examples app against the packed .nupkg
+    # (what NuGet users get, not the project reference), checks what ends up in the app, its size, and runs the E2E
+    # tests in Chromium, Firefox and WebKit.
     runs-on: ubuntu-latest
     # Usually about 3 minutes; the Playwright install can take far longer when the Ubuntu mirror is slow.
     timeout-minutes: 45
@@ -44,8 +44,11 @@ jobs:
       - name: Build from source
         run: dotnet build samples/RawHtmlSample
 
-      - name: Unit tests
+      - name: Unit tests (binding, policies, analyzer)
         run: dotnet test tests/NetWasm.UI.Contrib.RawHtml.Tests
+
+      - name: Unit tests (build-time sanitizer and prerendering, in Node)
+        run: node --test tests/unit-js/*.test.mjs
 
       - name: Pack
         run: |
@@ -60,10 +63,43 @@ jobs:
 
       - name: Publish the sample from the package (Oz, as NetWasm.UI measures)
         run: |
-          VERSION=$(ls "$RUNNER_TEMP"/feed/*.nupkg | sed -E 's/.*NetWasm\.UI\.Contrib\.RawHtml\.(.*)\.nupkg/\1/')
+          VERSION=$(ls "$RUNNER_TEMP"/feed/*.nupkg | sed -E 's/.*NwUi\.Contrib\.RawHtml\.(.*)\.nupkg/\1/')
           echo "Package version: $VERSION"
+          echo "PKG_VERSION=$VERSION" >> "$GITHUB_ENV"
           dotnet publish samples/RawHtmlSample -c Release -p:NetWasmOptimization=Oz \
             -p:RawHtmlPackageVersion=$VERSION -p:RestoreAdditionalProjectSources="$RUNNER_TEMP/feed" -o "$RUNNER_TEMP/publish"
+
+      - name: "Examples: the component library's unit tests (from the package)"
+        run: |
+          dotnet test samples/Examples.Components.Tests -p:RawHtmlPackageVersion=$PKG_VERSION \
+            -p:RestoreAdditionalProjectSources="$RUNNER_TEMP/feed"
+
+      - name: "Examples: publish from the package, prepared for GitHub Pages"
+        run: |
+          dotnet publish samples/Examples -c Release -p:NetWasmOptimization=Oz \
+            -p:RawHtmlPackageVersion=$PKG_VERSION -p:RestoreAdditionalProjectSources="$RUNNER_TEMP/feed" -o "$RUNNER_TEMP/examples"
+          # Served from https://<owner>.github.io/<repository>/
+          echo "EXAMPLES_BASE=/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_ENV"
+          node tools/pages.mjs "$RUNNER_TEMP/examples" "/${GITHUB_REPOSITORY#*/}/"
+
+      # The live demo: release.yml and pages.yml deploy this artifact, so the site is exactly what was tested.
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/examples
+          retention-days: 7
+
+      - name: "Analyzer: a bare @Html.Raw in a template fails the build (from the package)"
+        run: |
+          # A copy inside the repository, so Directory.Build.props applies.
+          cp -r samples/RawHtmlSample samples/.bare-check
+          rm -rf samples/.bare-check/bin samples/.bare-check/obj
+          sed -i 's|<div id="tree-host">|<div id="bare">@Html.Raw("<b>x</b>")</div>\n    <div id="tree-host">|' samples/.bare-check/RawPage.nwui
+          if dotnet build samples/.bare-check -p:RawHtmlPackageVersion=$PKG_VERSION \
+              -p:RestoreAdditionalProjectSources="$RUNNER_TEMP/feed" > "$RUNNER_TEMP/bare.log" 2>&1; then
+            echo "::error::the build succeeded; NWRAW001 should have failed it"; exit 1
+          fi
+          grep 'RawPage.nwui(5,21): error NWRAW001' "$RUNNER_TEMP/bare.log"
+          rm -rf samples/.bare-check
 
       - name: What the app ships
         run: |
@@ -94,6 +130,10 @@ jobs:
         timeout-minutes: 5
         run: node tests/e2e/run3.mjs "$PWD/tests/e2e/node_modules/playwright"
 
+      - name: "E2E: the browser module's API under strict CSPs"
+        timeout-minutes: 5
+        run: node tests/e2e/api3.mjs "$PWD/tests/e2e/node_modules/playwright"
+
       - name: "E2E: the app under a strict CSP"
         timeout-minutes: 5
         run: node tests/e2e/app-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/publish"
@@ -101,5 +141,9 @@ jobs:
       - name: "E2E: fragments and templates across route changes"
         timeout-minutes: 5
         run: node tests/e2e/tree-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/publish"
+
+      - name: "E2E: the examples app, served like GitHub Pages"
+        timeout-minutes: 5
+        run: node tests/e2e/examples-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/examples" "$EXAMPLES_BASE"
 
       # prerender-e2e.mjs and unsafe-e2e.mjs need an NwUi.Browser with the generic prerender hook (not released yet).
