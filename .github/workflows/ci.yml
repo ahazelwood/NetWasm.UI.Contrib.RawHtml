@@ -89,6 +89,21 @@ jobs:
           echo "EXAMPLES_BASE=/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_ENV"
           node tools/pages.mjs "$RUNNER_TEMP/examples" "/${GITHUB_REPOSITORY#*/}/"
 
+      - name: "Examples: add llms.txt and llms-full.txt (docs for AI coding agents)"
+        run: |
+          cp llms.txt "$RUNNER_TEMP/examples/llms.txt"
+          # llms-full.txt: the summary and rules from llms.txt, then the README, the guide and the skill.
+          {
+            sed '/^## Docs/,$d' llms.txt
+            for f in README.md docs/raw-html.md skills/nwui-contrib-rawhtml/SKILL.md; do
+              printf '\n\n---\n\n<!-- %s -->\n\n' "$f"
+              cat "$f"
+            done
+          } > "$RUNNER_TEMP/examples/llms-full.txt"
+          grep -q '^# Raw HTML in NetWasm.UI' "$RUNNER_TEMP/examples/llms-full.txt"
+          grep -q '^## Rules agents get wrong' "$RUNNER_TEMP/examples/llms-full.txt"
+          ls -l "$RUNNER_TEMP/examples/llms.txt" "$RUNNER_TEMP/examples/llms-full.txt"
+
       # The live demo: release.yml and pages.yml deploy this artifact, so the site is exactly what was tested.
       - uses: actions/upload-pages-artifact@v3
         with:
