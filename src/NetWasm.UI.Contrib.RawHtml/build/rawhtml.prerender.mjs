@@ -39,8 +39,12 @@ function safeUrlValue(name, tag, value) {
   return SAFE_URL.test(v) || (name === "src" && tag === "img" && IMAGE_DATA.test(v));
 }
 
-/** Plain nodes (the hook's shape) -> only what the allowlist keeps. */
-export function sanitizeNodes(nodes, elements, attributes) {
+// An absolute http(s) or protocol-relative URL. At build time the site's origin isn't known, so every absolute URL
+// counts as another site; in the browser the app compares origins when it replaces the content.
+const absolute = v => /^(?:https?:)?\/\//i.test(v.replace(/^[\u0000- ]+/, ""));
+
+/** Plain nodes (the hook's shape) -> only what the allowlist keeps; `options` are the policy's link and image settings. */
+export function sanitizeNodes(nodes, elements, attributes, options = {}) {
   const E = elements instanceof Set ? elements : new Set(elements.map(e => e.toLowerCase()).filter(e => !NEVER.has(e)));
   const A = attributes instanceof Set ? attributes : new Set(attributes.map(a => a.toLowerCase()).filter(a => !a.startsWith("on")));
   const out = [];
@@ -53,14 +57,22 @@ export function sanitizeNodes(nodes, elements, attributes) {
       const plain = n.source ? decodeEntities(value) : value;
       if ((name === "href" || name === "src") && !safeUrlValue(name, n.tag, plain)) continue;
       if ((name === "id" || name === "name") && (plain === null || RESERVED_NAME.test(plain))) continue;
+      if (name === "src" && n.tag === "img" && options.remote === false && absolute(plain)) continue;
+      if (name === "rel" && options.linkRel && n.tag === "a") continue;   // replaced below for other sites
+      if (name === "loading" && options.lazy && n.tag === "img") continue;
       attrs.push([name, value]);
     }
-    out.push({ type: "element", tag: n.tag, attrs, children: VOID.has(n.tag) ? [] : sanitizeNodes(n.children, E, A), source: n.source });
+    if (n.tag === "a" && options.linkRel) {
+      const href = attrs.find(([name]) => name === "href");
+      if (href && absolute(n.source ? decodeEntities(href[1]) ?? "" : href[1])) attrs.push(["rel", options.linkRel]);
+    }
+    if (n.tag === "img" && options.lazy) attrs.push(["loading", "lazy"]);
+    out.push({ type: "element", tag: n.tag, attrs, children: VOID.has(n.tag) ? [] : sanitizeNodes(n.children, E, A, options), source: n.source });
   }
   return out;
 }
 
 /** Parses `html` with the hook, sanitizes it, and inserts it into node `id` (or before it, for a fragment). */
-export function prerender(hook, id, html, elements, attributes, fragment) {
-  hook.insert(id, sanitizeNodes(hook.parse(html), elements, attributes), { before: fragment });
+export function prerender(hook, id, html, elements, attributes, fragment, options = {}) {
+  hook.insert(id, sanitizeNodes(hook.parse(html), elements, attributes, options), { before: fragment });
 }

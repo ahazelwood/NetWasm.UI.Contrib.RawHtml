@@ -8,7 +8,7 @@ const el = (tag, attrs = [], children = [], source = true) => ({ type: "element"
 const text = (data, source = true) => ({ type: "text", data, source });
 const DEFAULT_ELEMENTS = ["p", "a", "img", "b", "div", "ul", "li", "br"];
 const DEFAULT_ATTRS = ["href", "src", "alt", "class", "title"];
-const run = (nodes, e = DEFAULT_ELEMENTS, a = DEFAULT_ATTRS) => sanitizeNodes(nodes, e, a);
+const run = (nodes, e = DEFAULT_ELEMENTS, a = DEFAULT_ATTRS, o) => sanitizeNodes(nodes, e, a, o);
 const tags = nodes => nodes.flatMap(n => n.type === "element" ? [n.tag, ...tags(n.children)] : []);
 
 test("keeps allowed elements, attributes and text", () => {
@@ -122,6 +122,37 @@ test("ids and names that could shadow NetWasm.UI's globals are removed", () => {
   }
   assert.deepEqual(run([el("p", [["id", "intro"], ["name", "n"]])], ["p"], ["id", "name"])[0].attrs, [["id", "intro"], ["name", "n"]]);
   assert.deepEqual(run([el("p", [["id", "my-nwui"]])], ["p"], ["id"])[0].attrs, [["id", "my-nwui"]], "only a leading nwui");
+});
+
+test("links to other sites get the policy's rel; others don't", () => {
+  const o = { linkRel: "nofollow ugc noopener" };
+  const rel = href => run([el("a", [["href", href], ["rel", "author"]])], ["a"], ["href", "rel"], o)[0].attrs;
+  assert.deepEqual(rel("https://other.example/x"), [["href", "https://other.example/x"], ["rel", "nofollow ugc noopener"]]);
+  assert.deepEqual(rel("//other.example/x"), [["href", "//other.example/x"], ["rel", "nofollow ugc noopener"]]);
+  assert.deepEqual(rel("/local"), [["href", "/local"]], "an existing rel is dropped when the policy sets one");
+  assert.deepEqual(run([el("a", [["href", "/x"], ["rel", "author"]])], ["a"], ["href", "rel"])[0].attrs,
+    [["href", "/x"], ["rel", "author"]], "without linkRel, rel is a normal attribute");
+});
+
+test("lazy images get loading=lazy", () => {
+  const out = run([el("img", [["src", "a.png"], ["loading", "eager"]])], ["img"], ["src", "loading"], { lazy: true });
+  assert.deepEqual(out[0].attrs, [["src", "a.png"], ["loading", "lazy"]]);
+});
+
+test("remote images can be refused; same-site and data: images stay", () => {
+  const src = v => run([el("img", [["src", v], ["alt", "a"]])], ["img"], ["src", "alt"], { remote: false })[0].attrs;
+  assert.deepEqual(src("https://tracker.example/p.gif"), [["alt", "a"]]);
+  assert.deepEqual(src("//tracker.example/p.gif"), [["alt", "a"]]);
+  assert.deepEqual(src(" https://tracker.example/p.gif"), [["alt", "a"]]);
+  assert.deepEqual(src("/img/a.png"), [["src", "/img/a.png"], ["alt", "a"]]);
+  assert.deepEqual(src("data:image/png;base64,AA"), [["src", "data:image/png;base64,AA"], ["alt", "a"]]);
+});
+
+test("options reach nested elements", () => {
+  const out = run([el("p", [], [el("a", [["href", "https://x.example"]], [el("img", [["src", "https://x.example/i.png"]])])])],
+    ["p", "a", "img"], ["href", "src"], { linkRel: "nofollow", lazy: true, remote: false });
+  assert.deepEqual(out[0].children[0].attrs, [["href", "https://x.example"], ["rel", "nofollow"]]);
+  assert.deepEqual(out[0].children[0].children[0].attrs, [["loading", "lazy"]]);
 });
 
 test("prerender parses with the hook and inserts the sanitized nodes", () => {

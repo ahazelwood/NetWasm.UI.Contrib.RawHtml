@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace NetWasm.UI.Contrib.RawHtml.Analyzers;
+namespace NetWasm.UI.Contrib.Analyzers;
 
 /// <summary>
 /// NWRAW001: raw HTML shown as text. In a .nwui template a bare <c>@Html.Raw(body)</c> becomes
@@ -36,7 +36,7 @@ public sealed class RawHtmlAsTextAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(start =>
         {
-            var extensions = start.Compilation.GetTypeByMetadataName("NetWasm.UI.Contrib.RawHtml.RawHtmlExtensions");
+            var extensions = start.Compilation.GetTypeByMetadataName("NetWasm.UI.Contrib.RawHtmlExtensions");
             if (extensions is null) return;
             start.RegisterOperationAction(c => Analyze(c, extensions), OperationKind.Invocation);
         });

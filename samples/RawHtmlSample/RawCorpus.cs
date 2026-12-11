@@ -1,6 +1,6 @@
 // Generated from tests/e2e/page3.mjs plus prerender-specific cases. Every vector, as element content and as a fragment.
 using NetWasm.UI;
-using NetWasm.UI.Contrib.RawHtml;
+using NetWasm.UI.Contrib;
 using static NetWasm.UI.Html;
 
 namespace RawHtmlSample;

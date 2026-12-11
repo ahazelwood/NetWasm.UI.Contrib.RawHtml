@@ -68,6 +68,15 @@ test("a hook that isn't an object with a version is ignored", () => {
   globalThis.nwuiPrerender = hook;
 });
 
+test("the policy's link and image settings reach the build-time sanitizer", async () => {
+  parsed["<a href=https://o.example>o</a>"] = [el("a", [["href", "https://o.example"]], [{ type: "text", data: "o", source: true }])];
+  const p = m.definePolicy("a", "href", "nofollow ugc", true, false);
+  inserted.length = 0;
+  m.prerenderHtml(9, "<a href=https://o.example>o</a>", p, false, false);
+  await settle();
+  assert.deepEqual(inserted[0].nodes[0].attrs, [["href", "https://o.example"], ["rel", "nofollow ugc"]]);
+});
+
 test("without the hook nothing is written", () => {
   const hook = globalThis.nwuiPrerender;
   delete globalThis.nwuiPrerender;

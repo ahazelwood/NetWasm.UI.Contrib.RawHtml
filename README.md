@@ -9,21 +9,27 @@ way by living outside the core.
 > change the API; [CHANGELOG.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/blob/main/CHANGELOG.md) lists what changes.
 
 ```powershell
-dotnet add package NetWasm.UI.Contrib.RawHtml
+dotnet add package NwUi.Contrib.RawHtml
 ```
 
+The package ID is `NwUi.Contrib.RawHtml`, like NetWasm.UI's own `NwUi` packages: the `NetWasm.` prefix on nuget.org
+belongs to the NetWasm toolchain. The repository, assemblies and namespace keep the NetWasm.UI name.
+
 ```csharp
-using NetWasm.UI.Contrib.RawHtml;
+using NetWasm.UI.Contrib;
 
 Main(H1(doc.Title), Html.Raw(doc.Body))                    // HTML in place, sanitized (like ASP.NET's @Html.Raw)
 Div(Class("preview"), Html.Raw(() => preview.Value))       // reactive: replaced when it changes
-Div(Html.Raw(comment.Body, RawHtmlPolicy.Text))            // a tighter allowlist
+Div(Html.Raw(comment.Body, RawHtmlPolicy.UserContent))     // HTML from users: no ids, rel="nofollow ugc" links
 El("article", Class("post"), Html.InnerHtml(post.Body))    // an element's content, like innerHTML
 Footer(Html.RawUnsafe(trustedHtml))                        // not sanitized; a CSP can forbid it
 ```
 
 In a `.nwui` template: `<section>@render(Html.Raw(Body))</section>` and
 `<article @attributes="Html.InnerHtml(Body)"></article>`.
+
+**Examples: [the live examples site](https://ahazelwood.github.io/NetWasm.UI.Contrib.RawHtml/)**, one page per use with
+its code (source in [`samples/Examples`](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/tree/main/samples/Examples)).
 
 **Documentation: [docs/raw-html.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.RawHtml/blob/main/docs/raw-html.md)** (usage, policies, what is removed, Content Security
 Policy, prerendering, testing, troubleshooting).
@@ -34,8 +40,13 @@ Policy, prerendering, testing, troubleshooting).
   package's own small allowlist sanitizer: it parses into an inert document and rebuilds only what the allowlist
   keeps, never re-parsing its output. Both get the same allowlist and URL rule. No third-party code.
 - **Policies.** `RawHtmlPolicy.Default` (what markdown produces: text, headings, lists, links, images, tables,
-  code) and `RawHtmlPolicy.Text` (formatting only), or your own allowlist. Scripts, event handlers and
-  `javascript:` URLs are always removed.
+  code), `RawHtmlPolicy.Text` (formatting only) and `RawHtmlPolicy.UserContent` (for HTML from users), or your
+  own: `RawHtmlPolicy.Default.With(...)`, `.Without(...)`, or a new allowlist. Policies can also add a `rel` to
+  links to other sites, make images lazy, and refuse remote images. Scripts, event handlers and `javascript:` URLs
+  are always removed.
+- **Links navigate within the app.** A plain click on a link inside raw HTML to a page of the app goes through
+  the router, like `Link`, instead of loading the app again.
+- **`RawHtml.Sanitize(html, policy)`** returns the sanitized HTML as a string, for previews.
 - **Unsafe forms** (`Html.InnerHtmlUnsafe`, `Html.RawUnsafe`) for HTML you trust. Under Trusted Types they need
   the `nwui-raw` policy, so a Content Security Policy can forbid them without code changes.
 - **Content Security Policy.** Recommended: `trusted-types nwui nwui-sanitize` (plus `nwui-raw` only if you use
@@ -62,14 +73,17 @@ prerendered pages. To ban unsafe HTML everywhere, leave `nwui-raw` out of `trust
 - `src/NetWasm.UI.Contrib.RawHtml`: the package (C# API, `build/rawhtml.mjs`, `build/rawhtml.prerender.mjs`,
   build targets).
 - `src/NetWasm.UI.Contrib.RawHtml.Analyzers`: the analyzer shipped in the package (NWRAW001).
+- `samples/Examples`: the examples app, published to GitHub Pages as the live demo, with
+  `samples/Examples.Components` (a `netstandard2.1` component library) and its tests.
 - `samples/RawHtmlSample`: every form on a few routes, used by the tests.
 - `tests/NetWasm.UI.Contrib.RawHtml.Tests`: unit tests with NwUi.Testing and Roslyn: when HTML is written,
   re-written and cleared, which policy is used, what goes to the prerender hook, and the analyzer.
   `DocsSnippets.cs` holds the documentation's examples, so they keep compiling.
 - `tests/unit-js`: Node tests of the build-time sanitizer and of the browser module while prerendering.
 - `tests/e2e`: Playwright scripts (Chromium, Firefox, WebKit): an XSS corpus through both sanitizers, the browser
-  module's API under strict CSPs, the app under a strict CSP, fragments cleaned up on route changes, and
-  prerendered pages.
+  module's API under strict CSPs, the app under a strict CSP, fragments cleaned up on route changes, the
+  examples app served like GitHub Pages, and prerendered pages.
+- `tools`: the size report, and `pages.mjs`, which prepares a published app for GitHub Pages.
 - `docs`: the documentation.
 
 ```powershell
@@ -99,7 +113,10 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The workflow refuses to publish if any of the three is missing. After the release, set
+The workflow refuses to publish if any of the three is missing. After publishing, it deploys the examples site,
+built from the released package, to GitHub Pages; `.github/workflows/pages.yml` deploys it by hand between
+releases. That needs Pages enabled with GitHub Actions as the source, and the `github-pages` environment
+allowing `v*` tags. After the release, set
 `PackageValidationBaselineVersion` in the package's project file to the released version, so the next pack
 fails on a breaking change.
 

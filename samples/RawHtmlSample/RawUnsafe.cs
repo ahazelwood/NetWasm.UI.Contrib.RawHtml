@@ -1,5 +1,5 @@
 using NetWasm.UI;
-using NetWasm.UI.Contrib.RawHtml;
+using NetWasm.UI.Contrib;
 using static NetWasm.UI.Html;
 
 namespace RawHtmlSample;

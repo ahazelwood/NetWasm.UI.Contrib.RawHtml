@@ -1,4 +1,4 @@
-@using NetWasm.UI.Contrib.RawHtml
+@using NetWasm.UI.Contrib
 @* Raw HTML from a template: on any element with @attributes, and a whole tree in place with @render. *@
 <section id="raw-template">
     <article class="from-template" @attributes="Html.InnerHtml(Body)"></article>

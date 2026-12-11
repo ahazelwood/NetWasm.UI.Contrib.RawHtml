@@ -2,9 +2,9 @@ using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
-using NetWasm.UI.Contrib.RawHtml.Analyzers;
+using NetWasm.UI.Contrib.Analyzers;
 
-namespace NetWasm.UI.Contrib.RawHtml.Tests;
+namespace NetWasm.UI.Contrib.Tests;
 
 /// <summary>NWRAW001: raw HTML passed where NetWasm.UI shows text.</summary>
 public class AnalyzerTests
@@ -12,7 +12,7 @@ public class AnalyzerTests
     private const string Usings = """
         using System;
         using NetWasm.UI;
-        using NetWasm.UI.Contrib.RawHtml;
+        using NetWasm.UI.Contrib;
         using static NetWasm.UI.Html;
         """;
 

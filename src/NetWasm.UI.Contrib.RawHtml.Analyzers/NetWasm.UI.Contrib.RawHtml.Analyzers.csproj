@@ -6,7 +6,7 @@
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IncludeBuildOutput>false</IncludeBuildOutput>
-    <RootNamespace>NetWasm.UI.Contrib.RawHtml.Analyzers</RootNamespace>
+    <RootNamespace>NetWasm.UI.Contrib.Analyzers</RootNamespace>
     <!-- RS2008: release tracking files, not used for a single rule. -->
     <NoWarn>$(NoWarn);RS2008</NoWarn>
   </PropertyGroup>

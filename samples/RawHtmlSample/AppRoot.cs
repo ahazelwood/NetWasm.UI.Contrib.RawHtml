@@ -1,5 +1,5 @@
 using NetWasm.UI;
-using NetWasm.UI.Contrib.RawHtml;
+using NetWasm.UI.Contrib;
 using NetWasm.UI.Routing;
 using static NetWasm.UI.Html;
 

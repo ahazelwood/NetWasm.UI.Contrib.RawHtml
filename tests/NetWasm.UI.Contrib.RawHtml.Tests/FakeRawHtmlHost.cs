@@ -1,4 +1,4 @@
-namespace NetWasm.UI.Contrib.RawHtml.Tests;
+namespace NetWasm.UI.Contrib.Tests;
 
 /// <summary>Records what the binding asks the browser module to do, keyed by the renderer's node ids.</summary>
 internal sealed class FakeRawHtmlHost : IRawHtmlHost
@@ -43,6 +43,18 @@ internal sealed class FakeRawHtmlHost : IRawHtmlHost
     }
 
     public void Release(object node) => Released.Add((int)node);
+
+    /// <summary>Each ConfigureLinks call, as "enabled basePath".</summary>
+    public List<string> Links { get; } = [];
+
+    public void ConfigureLinks(bool enabled, string basePath) => Links.Add($"{enabled} {basePath}");
+
+    public string Sanitize(string html, RawHtmlPolicy policy)
+    {
+        Calls.Add($"sanitize {html}");
+        Policy[-1] = policy;
+        return "sanitized:" + html;
+    }
 
     public void Prerender(int id, string html, RawHtmlPolicy policy, bool fragment, bool @unsafe) =>
         Calls.Add($"prerender {id} {html} fragment={fragment} unsafe={@unsafe} policy={(policy == RawHtmlPolicy.Default ? "default" : policy == RawHtmlPolicy.Text ? "text" : "custom")}");

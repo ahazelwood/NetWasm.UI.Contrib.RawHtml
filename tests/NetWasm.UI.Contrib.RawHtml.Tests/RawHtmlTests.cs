@@ -2,7 +2,7 @@ using NetWasm.UI.Reactive;
 using NetWasm.UI.Testing;
 using static NetWasm.UI.Html;
 
-namespace NetWasm.UI.Contrib.RawHtml.Tests;
+namespace NetWasm.UI.Contrib.Tests;
 
 // RawHtmlHost.Current is static: no parallel runs in this assembly (see AssemblyInfo.cs).
 public sealed class RawHtmlTests : IDisposable
