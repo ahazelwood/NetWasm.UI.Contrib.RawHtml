@@ -25,17 +25,17 @@ jobs:
       # A version per run, so a package cached by an earlier run is never picked up instead.
       CI_VERSION_SUFFIX: ci.${{ github.run_id }}.${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'global.json') }}
@@ -63,7 +63,7 @@ jobs:
           ls -l "$RUNNER_TEMP/feed"
           unzip -l "$RUNNER_TEMP"/feed/*.nupkg
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nupkg
           path: ${{ runner.temp }}/feed/*.nupkg
@@ -105,9 +105,11 @@ jobs:
           ls -l "$RUNNER_TEMP/examples/llms.txt" "$RUNNER_TEMP/examples/llms-full.txt"
 
       # The live demo: release.yml and pages.yml deploy this artifact, so the site is exactly what was tested.
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/examples
+          # Since v4 dotfiles are left out by default; keep the site as tools/pages.mjs writes it (.nojekyll).
+          include-hidden-files: true
           retention-days: 7
 
       - name: "Analyzer: a bare @Html.Raw in a template fails the build (from the package)"
