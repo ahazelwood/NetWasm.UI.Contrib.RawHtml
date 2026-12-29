@@ -170,7 +170,8 @@ jobs:
         timeout-minutes: 5
         run: node tests/e2e/examples-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/examples" "$EXAMPLES_BASE"
 
-      # prerender-e2e.mjs and unsafe-e2e.mjs need an NwUi.Browser with the generic prerender hook (not released yet).
+      # Not run here: prerender-e2e.mjs and unsafe-e2e.mjs. They need NwUi.Browser 0.23.0 or later, and print what they
+      # find for a person to read instead of failing.
 
   nwui-newest:
     # The same package (packed above, against the oldest NwUi it supports) in apps on the newest NwUi it is tested with,

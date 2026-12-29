@@ -273,13 +273,14 @@ raw HTML is written into the prerendered pages too, sanitized with the same poli
 (`build/rawhtml.prerender.mjs` in the package). That file runs only while pages prerender; it is not copied
 into your app and browsers never download it.
 
-This needs a generic prerender hook in NwUi.Browser that isn't released yet. With NwUi.Browser 0.20.0, raw
-content prerenders empty and appears when the app starts; nothing else changes. When the hook is released,
-the package uses it with no change on your side.
+This needs NwUi.Browser 0.23.0 or later, and nothing to set up. On older versions raw content prerenders empty and
+appears when the app starts; nothing else changes. The same goes for pages that are hydrated (`NetWasmUIHydrate`),
+where NwUi.Browser doesn't let packages add content.
 
-Unsafe content is written into prerendered pages as it is, like the app shows it. To forbid unsafe HTML
-everywhere, leave `nwui-raw` out of `trusted-types` **and** turn this off, because Trusted Types can't reach
-HTML that is already in the page:
+Unsafe content is written into prerendered pages too, not sanitized. NwUi.Browser leaves out only what would break the
+page, such as `<script>` and `<base>` elements; event handlers and `javascript:` URLs stay. To forbid unsafe HTML
+everywhere, leave `nwui-raw` out of `trusted-types` **and** turn this off, because Trusted Types can't reach HTML that
+is already in the page:
 
 ```xml
 <PropertyGroup>
