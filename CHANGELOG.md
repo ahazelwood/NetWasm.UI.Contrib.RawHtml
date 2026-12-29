@@ -10,6 +10,9 @@ No API or behaviour changes.
 
 - Tested on NwUi and NwUi.Browser 0.24.0 (with NetWasm.Sdk 0.18.1) as well as 0.20.0, which stays the oldest supported
   version. CI runs the packed package on both.
+- The docs say what prerendering does now that NwUi.Browser has the hook this package was waiting for: on 0.23.0 or
+  later, raw HTML is written into prerendered pages. That includes the unsafe forms, unless
+  `NetWasmUIContribRawHtmlPrerenderUnsafe` is `false`. 0.1.0 and 0.1.1 do the same.
 - The package's copyright says that it is MIT-licensed.
 - For contributors: the coverage check merges several reports of the same package line by line. Only the last report
   counted before.

@@ -63,10 +63,9 @@ and see [AI coding assistants](https://github.com/ahazelwood/NetWasm.UI.Contrib.
 
 ## Prerendering
 
-With NetWasm.UI's publish-time prerendering, the content appears when the app starts. Putting it into the
-prerendered page needs a generic prerender hook in NwUi.Browser that isn't released yet; this package already
-uses it when it's there. Its build-time sanitizer (`build/rawhtml.prerender.mjs`) runs only while pages
-prerender and is never part of the app.
+With NetWasm.UI's publish-time prerendering, the content is written into the prerendered pages on NwUi.Browser 0.23.0
+or later, with nothing to set up. On older versions, and with `NetWasmUIHydrate`, it appears when the app starts. The
+build-time sanitizer (`build/rawhtml.prerender.mjs`) runs only while pages prerender and is never part of the app.
 
 `NetWasmUIContribRawHtmlPrerenderUnsafe` (default `true`) controls whether the unsafe forms are written into
 prerendered pages. To ban unsafe HTML everywhere, leave `nwui-raw` out of `trusted-types` **and** set it to
