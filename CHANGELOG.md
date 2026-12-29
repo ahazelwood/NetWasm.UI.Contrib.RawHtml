@@ -4,6 +4,16 @@ All notable changes to NetWasm.UI.Contrib.RawHtml. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/);
 before 1.0, a minor version may break the API.
 
+## [Unreleased]
+
+No API or behaviour changes.
+
+- Tested on NwUi and NwUi.Browser 0.24.0 (with NetWasm.Sdk 0.18.1) as well as 0.20.0, which stays the oldest supported
+  version. CI runs the packed package on both.
+- The package's copyright says that it is MIT-licensed.
+- For contributors: the coverage check merges several reports of the same package line by line. Only the last report
+  counted before.
+
 ## [0.1.1] - 2026-12-11
 
 No API or behaviour changes; the package's code is the same as 0.1.0.
