@@ -171,3 +171,79 @@ jobs:
         run: node tests/e2e/examples-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/examples" "$EXAMPLES_BASE"
 
       # prerender-e2e.mjs and unsafe-e2e.mjs need an NwUi.Browser with the generic prerender hook (not released yet).
+
+  nwui-newest:
+    # The same package (packed above, against the oldest NwUi it supports) in apps on the newest NwUi it is tested with,
+    # and that release's NetWasm.Sdk. The versions are fixed so that a new NwUi release can't fail an unrelated change or
+    # block a release: raise them here, together.
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      NWUI: 0.24.0
+      NETWASM_SDK: 0.18.1
+    steps:
+      - uses: actions/checkout@v7
+
+      # Before setup-dotnet and the cache key, which read global.json.
+      - name: Use this NwUi release's NetWasm.Sdk
+        run: jq --arg v "$NETWASM_SDK" '."msbuild-sdks"."NetWasm.Sdk" = $v' global.json > global.tmp && mv global.tmp global.json
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-newest-${{ runner.os }}-${{ env.NWUI }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'global.json') }}
+          restore-keys: nuget-newest-${{ runner.os }}-
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: nupkg
+          path: ${{ runner.temp }}/feed
+
+      - name: Unit tests (binding, policies, analyzer), with coverage
+        run: |
+          dotnet test tests/NetWasm.UI.Contrib.RawHtml.Tests -p:NwUiVersion=$NWUI \
+            --collect:"XPlat Code Coverage" --results-directory "$RUNNER_TEMP/coverage"
+          node tools/coverage.mjs "$RUNNER_TEMP/coverage"
+
+      - name: "Examples: the component library's unit tests, and publish both apps, from the package"
+        run: |
+          VERSION=$(ls "$RUNNER_TEMP"/feed/*.nupkg | sed -E 's/.*NwUi\.Contrib\.RawHtml\.(.*)\.nupkg/\1/')
+          PROPS=(-p:NwUiVersion=$NWUI -p:RawHtmlPackageVersion=$VERSION "-p:RestoreAdditionalProjectSources=$RUNNER_TEMP/feed")
+          dotnet test samples/Examples.Components.Tests "${PROPS[@]}"
+          dotnet publish samples/RawHtmlSample -c Release -p:NetWasmOptimization=Oz "${PROPS[@]}" -o "$RUNNER_TEMP/publish"
+          dotnet publish samples/Examples -c Release -p:NetWasmOptimization=Oz "${PROPS[@]}" -o "$RUNNER_TEMP/examples"
+          echo "EXAMPLES_BASE=/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_ENV"
+          node tools/pages.mjs "$RUNNER_TEMP/examples" "/${GITHUB_REPOSITORY#*/}/"
+          # The site links to it, and the E2E test checks that it is served.
+          cp llms.txt "$RUNNER_TEMP/examples/llms.txt"
+
+      - name: Install Playwright and browsers
+        working-directory: tests/e2e
+        timeout-minutes: 30
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox webkit
+
+      # run3.mjs and api3.mjs test the browser module on its own, without NwUi: the package job covers them.
+      - name: "E2E: the app under a strict CSP"
+        timeout-minutes: 5
+        run: node tests/e2e/app-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/publish"
+
+      - name: "E2E: fragments and templates across route changes"
+        timeout-minutes: 5
+        run: node tests/e2e/tree-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/publish"
+
+      - name: "E2E: the examples app, served like GitHub Pages"
+        timeout-minutes: 5
+        run: node tests/e2e/examples-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/examples" "$EXAMPLES_BASE"
