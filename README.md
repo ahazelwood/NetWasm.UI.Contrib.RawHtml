@@ -83,7 +83,8 @@ prerendered pages. To ban unsafe HTML everywhere, leave `nwui-raw` out of `trust
 - `tests/NetWasm.UI.Contrib.RawHtml.Tests`: unit tests with NwUi.Testing and Roslyn: when HTML is written,
   re-written and cleared, which policy is used, what goes to the prerender hook, and the analyzer.
   `DocsSnippets.cs` holds the documentation's examples, so they keep compiling.
-- `tests/unit-js`: Node tests of the build-time sanitizer and of the browser module while prerendering.
+- `tests/unit-js`: Node tests of the build-time sanitizer, of the browser module while prerendering, and of the
+  coverage check.
 - `tests/e2e`: Playwright scripts (Chromium, Firefox, WebKit): an XSS corpus through both sanitizers, the browser
   module's API under strict CSPs, the app under a strict CSP, fragments cleaned up on route changes, the
   examples app served like GitHub Pages, and prerendered pages.
